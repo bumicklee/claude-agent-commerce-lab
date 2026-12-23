@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}문의{% endblock %}
+{% block main %}<div class="wrap section"><div class="card narrow"><h1>문의</h1>
+{% if sent %}<div class="flash ok">문의 {{ sent }}번으로 접수했습니다. 적어 주신 주소로 답변드립니다.</div>{% endif %}
+{{ m.flash('', '', error) }}
+<form method="post" action="/contact" class="stack">{{ m.csrf_field() }}
+<label>이메일<input type="email" name="email" required value="{{ old.email }}" autocomplete="email"></label>
+<label>이름(선택)<input type="text" name="name" maxlength="80" value="{{ old.name }}"></label>
+<label>문의 종류<select name="topic">{% for t in topics %}<option {{ 'selected' if old.topic == t }}>{{ t }}</option>{% endfor %}</select></label>
+<label>내용<textarea name="message" required maxlength="4000">{{ old.message }}</textarea></label>
+<button class="btn">보내기</button></form></div></div>{% endblock %}

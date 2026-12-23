@@ -1,0 +1,25 @@
+{% extends "shell.html" %}
+{% block title %}정기 구매{% endblock %}
+{% block head %}{% if not fake %}<script src="{{ config.browser_sdk_url }}"></script>{% endif %}{% endblock %}
+{% block main %}
+<h1>정기 구매</h1><p class="sub">주기마다 다음 공동구매에 자동으로 참여하고, 조건이 확정되면 등록한 결제 수단으로 결제합니다. 위임 범위를 넘으면 승인을 기다립니다.</p>
+<div class="card"><h2>결제 수단</h2><p class="sub">정기 구매에만 씁니다. 1회 공동구매는 그때마다 결제창에서 결제합니다. 카드 번호는 서비스가 받지 않고, 결제대행사가 내준 값만 암호화해 보관합니다.</p>
+<table><tr><th>카드</th><th>등록한 때</th><th>상태</th><th></th></tr>
+{% for k in keys %}<tr><td class="mono">····{{ k.key_hint }}</td><td>{{ k.created_at|dt }}</td><td>{{ m.badge(k.status) }}</td><td>{% if k.status == 'ACTIVE' %}<form method="post" action="/app/billing-keys/{{ k.id }}/delete" class="inline">{{ m.csrf_field() }}<button class="btn small danger">삭제</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="4" class="empty">등록한 결제 수단이 없습니다.</td></tr>{% endfor %}</table>
+{% if fake %}<form method="post" action="/app/billing-keys" class="inline">{{ m.csrf_field() }}<input type="hidden" name="mock" value="yes"><button class="btn ghost">모의 카드 등록(실습용)</button></form>
+{% else %}<form method="post" action="/app/billing-keys" id="billing-form">{{ m.csrf_field() }}<input type="hidden" name="billing_key" value=""></form>
+<button class="btn ghost" id="portone-issue" type="button">카드 등록하기</button> <span class="sub" id="portone-note"></span>
+<script type="application/json" id="portone-billing">{{ {'storeId': config.store_id, 'channelKey': config.channel_key, 'billingKeyMethod': 'CARD', 'customer': {'customerId': me.org_id|string}}|tojson }}</script>
+<script src="/static/billing.js"></script>{% endif %}</div>
+<div class="card"><h2>신청한 정기 구매</h2><table><tr><th>상품</th><th class="num">수량</th><th>주기</th><th>다음 실행</th><th>상태</th><th></th></tr>
+{% for s in subs %}<tr><td>{{ s.sku_name or s.sku_id|short }}</td><td class="num">{{ num(s.quantity) }}</td><td>{{ s.interval_days }}일</td><td>{{ s.next_run_at|dt('%Y-%m-%d') }}{% if s.skip_next %}<br><span class="sub">다음 1번 건너뜀</span>{% endif %}</td><td>{{ m.badge(s.status) }}{% if s.pause_reason %}<br><span class="sub">{{ s.pause_reason }}</span>{% endif %}</td>
+<td>{% if s.status != 'CANCELLED' %}{% for a, t in [('skip', '건너뛰기'), ('pause', '멈춤'), ('resume', '다시 시작'), ('cancel', '해지')] %}<form method="post" action="/app/subscriptions/{{ s.id }}/{{ a }}" class="inline">{{ m.csrf_field() }}<button class="btn small ghost">{{ t }}</button></form> {% endfor %}{% endif %}</td></tr>
+{% else %}<tr><td colspan="6" class="empty">신청한 정기 구매가 없습니다.</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>새 정기 구매</h2><form method="post" action="/app/subscriptions" class="stack"><div class="grid g4">{{ m.csrf_field() }}
+<label>상품<select name="sku_id">{% for s in skus %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select></label>
+<label>수량<input type="number" name="quantity" min="1" value="10" required></label>
+<label>주기(일)<input type="number" name="interval_days" min="7" max="180" value="30" required></label>
+<label>첫 실행(며칠 뒤)<input type="number" name="first_run_in_days" min="0" value="30" required></label></div>
+<button class="btn">신청하기</button></form><p class="sub">사용 중인 위임장과 결제 수단이 있어야 신청할 수 있습니다.</p></div>
+{% endblock %}

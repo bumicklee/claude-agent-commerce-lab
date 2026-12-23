@@ -1,0 +1,25 @@
+{% extends "admin.html" %}
+{% block title %}대시보드{% endblock %}
+{% block main %}
+<h1>대시보드</h1>
+{% if kill.enabled %}<div class="flash bad"><b>긴급 정지 중</b>: {{ kill.reason }} <a href="/admin/safety">풀기</a></div>{% endif %}
+{% if not identity.balanced %}<div class="flash bad"><b>원장의 항등식이 맞지 않습니다.</b> 차이 {{ identity.difference|won }}. <a href="/admin/recon">대사 화면</a>에서 확인하세요.</div>{% endif %}
+<div class="grid g4">
+<div class="card stat"><b>{{ counts.open_pools }}</b><span>모집 중인 공동구매</span></div>
+<div class="card stat"><b>{{ review|length }}</b><span><a href="/admin/review">검토 대기</a></span></div>
+<div class="card stat"><b>{{ disputes|length }}</b><span><a href="/admin/disputes">열린 분쟁</a></span></div>
+<div class="card stat"><b>{{ anomalies|length }}</b><span><a href="/admin/recon">대사 불일치</a></span></div>
+<div class="card stat"><b>{{ counts.buyers }} / {{ counts.sellers }}</b><span>구매자 / 공급자 조직</span></div>
+<div class="card stat"><b>{{ counts.pending_approvals }}</b><span>구매자의 승인 대기</span></div>
+<div class="card stat"><b>{{ counts.open_inquiries }}</b><span><a href="/admin/inquiries">답할 문의</a></span></div>
+<div class="card stat"><b>{{ '켜짐' if kill.enabled else '꺼짐' }}</b><span>긴급 정지</span></div>
+</div>
+{% if metrics %}<div class="card"><h2>지표</h2><div class="grid g4">
+<div class="stat"><b>{{ metrics.pools.success_bps|pct }}</b><span>성사율(끝난 {{ metrics.pools.finished }}건 가운데 확정 {{ metrics.pools.locked }}건)</span></div>
+<div class="stat"><b>{{ metrics.payments.completion_bps|pct }}</b><span>결제 완료율(시도 {{ metrics.payments.attempted }}건)</span></div>
+<div class="stat"><b>{{ metrics.payments.unknown }}</b><span>결과를 모르는 결제</span></div>
+<div class="stat"><b>{{ metrics.payments.captured|won }}</b><span>받은 돈(환불 {{ metrics.payments.refunded|won }})</span></div>
+</div><p class="sub">마지막 주기 작업: {{ metrics.jobs.last_tick_at|dt }}{% if metrics.jobs.failed_recent %} · 최근 실패 {{ metrics.jobs.failed_recent }}건 <a href="/admin/jobs">보기</a>{% endif %}</p></div>{% endif %}
+<div class="card"><h2>원장</h2><dl class="kv"><dt>받은 돈</dt><dd>{{ identity.captured|won }}</dd><dt>환불</dt><dd>{{ identity.refunded|won }}</dd><dt>공급자 몫</dt><dd>{{ identity.seller_payable|won }}</dd><dt>수수료</dt><dd>{{ identity.platform_fee|won }}</dd><dt>차익</dt><dd>{{ identity.platform_spread|won }}</dd>
+<dt>항등식</dt><dd>{% if identity.balanced %}<span class="badge ok">맞음</span>{% else %}<span class="badge bad">어긋남</span>{% endif %} <span class="sub">받은 돈 - 환불 = 공급자 몫 + 수수료 + 차익</span></dd></dl></div>
+{% endblock %}

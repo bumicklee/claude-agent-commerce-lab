@@ -1,0 +1,17 @@
+{% extends "shell.html" %}
+{% block title %}한눈에 보기{% endblock %}
+{% block main %}
+<h1>한눈에 보기</h1>
+<div class="grid g3">
+<div class="card stat"><b>{{ approvals|length }}</b><span>승인을 기다리는 요청</span>{% if approvals %}<p><a class="btn small" href="/app/approvals">승인 대기함 열기</a></p>{% endif %}</div>
+<div class="card stat"><b>{{ todo|length }}</b><span>결제할 참여</span></div>
+<div class="card stat"><b>{{ mandates|selectattr('status', 'equalto', 'ACTIVE')|list|length }}</b><span>사용 중인 위임장</span>{% if not mandates %}<p><a class="btn small" href="/app/mandates">위임장 만들기</a></p>{% endif %}</div>
+</div>
+{% if todo %}<div class="card"><h2>결제할 참여</h2><table><tr><th>상품</th><th class="num">수량</th><th class="num">금액</th><th></th></tr>
+{% for p in todo %}<tr><td>{{ p.sku_name }}</td><td class="num">{{ num(p.quantity) }}</td><td class="num">{{ (p.quantity * p.buyer_unit_price)|won }}</td><td><a class="btn small" href="/app/pay/{{ p.id }}">결제하기</a></td></tr>{% endfor %}</table></div>{% endif %}
+<div class="card"><div class="row"><h2 class="grow">최근 참여</h2><a href="/app/participations">모두 보기</a></div>
+<table><tr><th>상품</th><th class="num">수량</th><th>상태</th><th>공동구매</th></tr>
+{% for p in parts %}<tr><td><a href="/app/participations/{{ p.id }}">{{ p.sku_name }}</a></td><td class="num">{{ num(p.quantity) }}</td><td>{{ m.badge(p.status) }}</td><td>{{ m.badge(p.pool_status) }}</td></tr>
+{% else %}<tr><td colspan="4" class="empty">아직 참여가 없습니다. <a href="/app/pools">공동구매 찾기</a></td></tr>{% endfor %}</table></div>
+{% include "_notes.html" %}
+{% endblock %}

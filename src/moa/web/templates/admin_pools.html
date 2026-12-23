@@ -1,0 +1,28 @@
+{% extends "admin.html" %}
+{% block title %}공동구매{% endblock %}
+{% block main %}
+<h1>공동구매</h1>
+<div class="card"><table><tr><th>상품</th><th>상태</th><th class="num">수량</th><th class="num">참여</th><th class="num">결제</th><th class="num">구매 / 공급 단가</th><th>마감</th><th>공급자</th></tr>
+{% for p in pools %}<tr><td><a href="/admin/pools/{{ p.id }}">{{ p.sku_name }}</a><br><span class="sub mono">{{ p.id|short }}</span></td><td>{{ m.badge(p.status) }}</td><td class="num">{{ num(p.current_quantity) }} / {{ num(p.target_quantity) }}</td><td class="num">{{ p.participants }}</td><td class="num">{{ p.paid }}</td>
+<td class="num">{% if p.buyer_unit_price %}{{ p.buyer_unit_price|won }} / {{ p.seller_unit_price|won }}{% else %}-{% endif %}</td><td>{{ p.deadline_at|dt }}</td><td>{{ p.seller_name or '-' }}</td></tr>
+{% else %}<tr><td colspan="8" class="empty">공동구매가 없습니다.</td></tr>{% endfor %}</table></div>
+<div class="grid g2">
+<div class="card"><h2>공동구매 열기</h2><form method="post" action="/admin/pools" class="stack">{{ m.csrf_field() }}
+<label>상품<select name="sku_id">{% for s in skus %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select></label>
+<label>기본 단가(원)<input type="number" name="list_unit_price" min="1" required></label>
+<label>가격 단계<input type="text" name="tiers" placeholder="50:26000, 100:24500"></label>
+<label>목표 수량<input type="number" name="target_quantity" min="1" required></label>
+<label>최대 수량(선택)<input type="number" name="max_quantity" min="1"></label>
+<label>모집 기간(일)<input type="number" name="days" min="1" max="60" value="7" required></label>
+<button class="btn">열기</button></form></div>
+<div class="card"><h2>상품 등록</h2><form method="post" action="/admin/skus" class="stack">{{ m.csrf_field() }}
+<label>코드<input type="text" name="code" required maxlength="40" placeholder="COFFEE-1KG"></label>
+<label>이름<input type="text" name="name" required maxlength="80"></label>
+<label>분류<input type="text" name="kind" required maxlength="40"></label>
+<label>단위<select name="base_unit"><option value="ea">개</option><option value="g">g</option></select></label>
+<label>묶음 수량<input type="number" name="pack_quantity" min="1" required><small>1봉지가 1,000g이면 1000</small></label>
+<label>기준 단가(원)<input type="number" name="reference_unit_price" min="1" required></label>
+<label>다른 이름(쉼표로)<input type="text" name="aliases" maxlength="200"></label>
+<button class="btn ghost">등록</button></form></div>
+</div>
+{% endblock %}

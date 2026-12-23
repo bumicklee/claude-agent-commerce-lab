@@ -1,0 +1,13 @@
+{% extends "shell.html" %}
+{% block title %}에이전트 키{% endblock %}
+{% block main %}
+<h1>에이전트 키</h1><p class="sub">에이전트가 이 조직의 이름으로 서비스를 부를 때 쓰는 키입니다. 키로는 결제와 승인을 할 수 없습니다.</p>
+{% if new_key %}<div class="card"><h2>새 키</h2><p class="keybox mono">{{ new_key }}</p><p class="flash note">이 키는 지금 1번만 보입니다. 환경 변수(<code>MOA_AGENT_KEY</code>)로 옮기고, 프롬프트나 저장소에는 적지 마세요.</p></div>{% endif %}
+<div class="card"><table><tr><th>이름</th><th>키 끝자리</th><th>만든 때</th><th>마지막 사용</th><th>상태</th><th></th></tr>
+{% for k in keys %}<tr><td>{{ k.name }}</td><td class="mono">····{{ k.key_hint }}</td><td>{{ k.created_at|dt }}</td><td>{{ k.last_used_at|dt }}</td><td>{% if k.revoked_at %}<span class="badge bad">폐기됨</span>{% else %}<span class="badge ok">사용 중</span>{% endif %}</td>
+<td>{% if not k.revoked_at %}<form method="post" action="/app/agent-keys/{{ k.id }}/revoke" class="inline">{{ m.csrf_field() }}<button class="btn small danger">폐기</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="6" class="empty">만든 키가 없습니다.</td></tr>{% endfor %}</table>
+<form method="post" action="/app/agent-keys" class="inline">{{ m.csrf_field() }}<input type="text" name="name" placeholder="키 이름(예: 매장 구매 에이전트)" required maxlength="60"><button class="btn">키 만들기</button></form></div>
+<div class="card"><h2>최근 호출</h2><table><tr><th>때</th><th>방법</th><th>도구</th><th>결과</th></tr>
+{% for c in calls[:30] %}<tr><td>{{ c.at|dt }}</td><td>{{ c.interface }}</td><td class="mono">{{ c.tool }}</td><td>{{ c.outcome }}</td></tr>{% else %}<tr><td colspan="4" class="empty">호출 기록이 없습니다.</td></tr>{% endfor %}</table></div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}가입하기{% endblock %}
+{% block main %}<div class="wrap auth-wrap">
+<div class="auth-side"><p class="eyebrow">{{ m.icon('file', 'sm') }} 시작하기</p><h2>가입하고 위임장 1장이면 됩니다</h2>
+<ol class="steps"><li>가입하고 이메일을 확인합니다.</li><li>상품마다 위임장에 서명합니다(상한 단가, 1회 한도, 월 한도).</li><li>에이전트 키를 만들어 에이전트에 연결합니다.</li><li>범위를 넘는 요청만 승인 대기함으로 옵니다.</li></ol></div>
+<div class="card narrow"><h1>가입하기</h1>
+{{ m.flash('', '', error) }}
+<form method="post" action="/signup" class="stack">{{ m.csrf_field() }}
+<label>계정 종류<select name="kind"><option value="BUYER" {{ 'selected' if kind == 'BUYER' }}>구매자(사는 쪽)</option><option value="SELLER" {{ 'selected' if kind == 'SELLER' }}>공급자(파는 쪽)</option></select></label>
+<label>조직 이름<input type="text" name="org_name" required maxlength="80" value="{{ old.org_name }}"><small>가게나 회사 이름</small></label>
+<label>사업자 번호(선택)<input type="text" name="biz_no" maxlength="20" value="{{ old.biz_no }}"></label>
+<label>이름<input type="text" name="display_name" maxlength="40" value="{{ old.display_name }}" autocomplete="name"></label>
+<label>이메일<input type="email" name="email" required value="{{ old.email }}" autocomplete="email"></label>
+<label>비밀번호<input type="password" name="password" required minlength="10" autocomplete="new-password"><small>10자 이상</small></label>
+<label class="check"><input type="checkbox" name="agree" value="yes" required><span><a href="/terms">이용약관</a>과 <a href="/privacy">개인정보 처리방침</a>을 읽었고 동의합니다.</span></label>
+<button class="btn block">가입하기</button></form>
+<p class="sub">이미 가입했다면 <a href="/login">로그인</a></p></div></div>{% endblock %}

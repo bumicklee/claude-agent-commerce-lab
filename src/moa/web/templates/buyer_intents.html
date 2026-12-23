@@ -1,0 +1,19 @@
+{% extends "shell.html" %}
+{% block title %}구매 의도{% endblock %}
+{% block main %}
+<h1>구매 의도</h1><p class="sub">무엇을 얼마 이하로 사고 싶은지 적어 둡니다. 문장으로 적으면 상품과 수량으로 바꿔 보여 줍니다. 의도만으로는 돈이 움직이지 않습니다.</p>
+<div class="grid g2">
+<div class="card"><h2>새 의도</h2>
+<form method="post" action="/app/intents" class="stack">{{ m.csrf_field() }}
+<label>문장으로 적기<input type="text" name="text" maxlength="200" value="{{ old.text }}" placeholder="예: 원두 1kg짜리 20봉지"><small>비워 두면 아래에서 상품과 수량을 고릅니다</small></label>
+<label>상품<select name="sku_id">{% for s in skus %}<option value="{{ s.id }}" {{ 'selected' if old.sku_id == s.id|string }}>{{ s.name }}</option>{% endfor %}</select></label>
+<label>수량<input type="number" name="quantity" min="1" value="{{ old.quantity or 10 }}"></label>
+<label>상한 단가(원)<input type="number" name="max_unit_price" min="1" required value="{{ old.max_unit_price }}"></label>
+<label>주기(일, 선택)<input type="number" name="cycle_days" min="7" value="{{ old.cycle_days }}"></label>
+<button class="btn ghost" name="do" value="preview">어떻게 바뀌는지 보기</button> <button class="btn" name="do" value="save">등록하기</button></form>
+{% if preview %}<div class="flash note">「{{ old.text }}」 → <b>{{ preview.sku_name or preview.basis.model_answer.sku_code }}</b> {{ num(preview.quantity) }}개로 읽었습니다. 맞으면 등록하세요.</div>{% endif %}
+</div>
+<div class="card"><h2>등록한 의도</h2><table><tr><th>상품</th><th class="num">수량</th><th class="num">상한 단가</th><th>상태</th></tr>
+{% for i in intents %}<tr><td>{{ i.sku_name or i.sku_id|short }}{% if i.raw_text %}<br><span class="sub">「{{ i.raw_text }}」</span>{% endif %}</td><td class="num">{{ num(i.quantity) }}</td><td class="num">{{ i.max_unit_price|won }}</td><td>{{ m.badge(i.status, 'intent') }}</td></tr>
+{% else %}<tr><td colspan="4" class="empty">등록한 의도가 없습니다.</td></tr>{% endfor %}</table></div>
+</div>{% endblock %}

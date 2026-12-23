@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}모집 중인 공동구매{% endblock %}
+{% block main %}<div class="wrap section">
+<div class="pagehead"><h1>모집 중인 공동구매</h1><p class="sub">참여하려면 로그인한 뒤 위임장에 서명해야 합니다.</p></div>
+<div class="card"><table>
+<tr><th>상품</th><th class="num">지금 단가</th><th>달성률</th><th class="num">수량</th><th>마감까지</th><th></th></tr>
+{% for p in pools %}<tr><td><div class="row"><span class="thumb">{{ m.icon('box') }}</span><span><a href="/pools/{{ p.id }}"><b>{{ p.sku_name }}</b></a><br><span class="sub">{{ p.region }}</span></span></div></td><td class="num"><b>{{ p.expected_unit_price|won }}</b></td>
+<td>{{ m.bar(p.achievement_bps) }}<span class="sub">{{ p.achievement_bps|pct }}</span></td><td class="num">{{ num(p.current_quantity) }} / {{ num(p.target_quantity) }}</td><td>{{ p.seconds_left|left }}</td><td><a class="btn small ghost" href="/pools/{{ p.id }}">자세히</a></td></tr>
+{% else %}<tr><td colspan="6" class="empty">지금 모집 중인 공동구매가 없습니다.</td></tr>{% endfor %}
+</table></div>
+<div class="card"><h2>조건이 확정되어 후발 참여를 받는 공동구매</h2>
+<table>
+<tr><th>상품</th><th class="num">확정 단가</th><th class="num">남은 수량</th><th>받는 기한</th></tr>
+{% for p in late %}<tr><td><a href="/pools/{{ p.id }}">{{ p.sku_name }}</a></td><td class="num">{{ p.unit_price|won }}</td><td class="num">{{ num(p.remaining_quantity) }}</td><td>{{ p.late_join_until|dt }}</td></tr>
+{% else %}<tr><td colspan="4" class="empty">지금은 없습니다.</td></tr>{% endfor %}
+</table>
+<p class="sub">후발 참여 고지: 먼저 참여한 구매자와 같은 가격으로 참여합니다. 늦게 들어온 물량으로 공급 단가가 내려가면 그 차이는 플랫폼의 수익이 됩니다.</p></div>
+</div>{% endblock %}

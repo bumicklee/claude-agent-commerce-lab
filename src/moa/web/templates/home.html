@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}에이전트가 모으고, 사람이 정한 범위 안에서만 삽니다{% endblock %}
+{% block main %}
+<section class="hero"><div class="wrap">
+<div>
+{{ m.flash(msg, err) }}
+<p class="eyebrow">{{ m.icon('bot', 'sm') }} 에이전트 공동구매</p>
+<h1>조건만 맡기면, 에이전트가 모아서 <em>더 싸게</em> 삽니다</h1>
+<p class="lead">「무엇을, 얼마 이하로, 얼마나 자주」만 정해 두세요. 구매 에이전트가 같은 수요를 찾아 공동구매에 참여하고, 수량이 모이면 단가가 내려갑니다. 맡긴 범위를 넘는 일은 주인의 승인 없이는 진행되지 않습니다.</p>
+<p class="cta"><a class="btn big" href="/signup">구매자로 시작하기 {{ m.icon('arrow') }}</a> <a class="btn big ghost" href="/signup?kind=SELLER">공급자로 입점하기</a></p>
+<ul class="points"><li>{{ m.icon('check', 'sm') }} 에이전트에게는 결제 도구가 없습니다</li><li>{{ m.icon('check', 'sm') }} 위임장은 언제든 끊을 수 있습니다</li></ul>
+</div>
+<div class="demo" aria-label="진행 순서 미리 보기">
+<div class="cap"><span>이렇게 움직입니다</span><span class="badge ok">범위 안</span></div>
+<div class="line"><span class="dot">{{ m.icon('file', 'sm') }}</span><div class="grow"><b>위임장</b>상한 단가, 1회 한도, 월 한도를 주인이 정합니다</div></div>
+{% if pools %}{% set p = pools[0] %}<div class="poolbox">
+<div class="row"><b class="grow">{{ p.sku_name }}</b><span class="sub">마감까지 {{ p.seconds_left|left }}</span></div>
+<div class="price">{{ p.expected_unit_price|won }}</div>{{ m.bar(p.achievement_bps, 'big') }}
+<div class="sub">{{ num(p.current_quantity) }} / {{ num(p.target_quantity) }}개 모임 · 수량이 모이면 단가가 내려갑니다</div></div>{% endif %}
+<div class="line pass"><span class="dot">{{ m.icon('shield', 'sm') }}</span><div class="grow"><b>규칙 판정</b>모든 제안은 코드로 된 규칙을 통과해야 합니다</div></div>
+<div class="line hold"><span class="dot">{{ m.icon('hand', 'sm') }}</span><div class="grow"><b>범위를 넘으면 멈춤</b>주인의 승인 대기함으로 갑니다</div></div>
+</div>
+</div></section>
+<div class="band"><div class="wrap">
+<div>{{ m.icon('lock') }}<span><b>제안과 집행의 분리</b>에이전트는 제안만, 통과는 규칙이</span></div>
+<div>{{ m.icon('file') }}<span><b>위임 범위 재검사</b>결제 직전에 한 번 더</span></div>
+<div>{{ m.icon('list') }}<span><b>감사 기록</b>제안, 판정, 승인, 결제가 모두 남음</span></div>
+<div>{{ m.icon('wallet') }}<span><b>수령 뒤 정산</b>받았다고 확인해야 공급자에게</span></div>
+</div></div>
+<section class="section"><div class="wrap">
+<div class="sechead"><h2>이렇게 진행됩니다</h2><p>사람이 정하는 것은 범위와 승인뿐입니다. 나머지는 에이전트와 규칙이 맡습니다.</p></div>
+<div class="grid g4 how">
+<div class="card">{{ m.icon('file', 'lg') }}<h3>1. 위임장에 서명</h3><p class="sub">상한 단가, 1회 한도, 월 한도를 정합니다. 언제든 끊을 수 있습니다.</p></div>
+<div class="card">{{ m.icon('users', 'lg') }}<h3>2. 수요가 모임</h3><p class="sub">같은 상품을 사려는 곳이 모일수록 가격 단계가 내려갑니다.</p></div>
+<div class="card">{{ m.icon('scale', 'lg') }}<h3>3. 협상과 규칙 검사</h3><p class="sub">공급자와 3번까지 조건을 주고받고, 모든 제안은 코드로 된 규칙을 통과해야 합니다.</p></div>
+<div class="card">{{ m.icon('card', 'lg') }}<h3>4. 확정 뒤 결제</h3><p class="sub">조건이 확정된 뒤에만 결제합니다. 수령을 확인해야 공급자에게 정산됩니다.</p></div>
+</div></div></section>
+<section class="section alt"><div class="wrap">
+<div class="row"><div class="sechead grow"><h2>지금 모집 중인 공동구매</h2><p>표시한 단가는 지금 모인 수량 기준의 예상 값입니다.</p></div><a class="btn ghost" href="/pools">모두 보기 {{ m.icon('arrow') }}</a></div>
+<div class="grid g3">
+{% for p in pools %}<a class="card pool" href="/pools/{{ p.id }}"><div class="head"><span class="thumb">{{ m.icon('box') }}</span><h3>{{ p.sku_name }}</h3></div>
+<p><b class="price">{{ p.expected_unit_price|won }}</b> <span class="sub">지금 수량 기준</span></p>{{ m.bar(p.achievement_bps) }}
+<p class="sub meta"><span>{{ num(p.current_quantity) }} / {{ num(p.target_quantity) }}개 · 마감까지 {{ p.seconds_left|left }}</span><span class="go">자세히</span></p></a>
+{% else %}<p class="empty">지금 모집 중인 공동구매가 없습니다.</p>{% endfor %}
+</div></div></section>
+<section class="section"><div class="wrap"><div class="grid g2">
+<div class="card dark"><p class="eyebrow">{{ m.icon('shield', 'sm') }} 안전 장치</p><h2>돈이 오가는 곳은 코드로 잠급니다</h2>
+<ul class="ticks"><li>에이전트는 제안만 하고, 통과 여부는 규칙이 정합니다.</li><li>에이전트에게는 결제 도구와 승인 도구가 없습니다.</li><li>결제 직전에 위임 범위를 다시 검사합니다.</li><li>모든 제안, 판정, 승인, 결제가 감사 기록에 남습니다.</li></ul></div>
+<div class="card"><p class="eyebrow">{{ m.icon('clock', 'sm') }} 후발 참여</p><h2>늦게 와도 같은 값</h2><p>조건이 확정된 뒤에도 재고가 남으면 정해진 시간 동안 같은 가격으로 참여할 수 있습니다. 늦게 들어온 물량으로 공급 단가가 더 내려가면 그 차이는 플랫폼의 수익이 됩니다. 이 내용은 <a href="/terms">이용약관</a>과 참여 화면에 적어 둡니다.</p>
+<p><a href="/agents">에이전트는 어떻게 연결하나요?</a></p></div>
+</div></div></section>
+<section class="section tight"><div class="wrap"><div class="cta-band">
+<div class="grow"><h2>위임장 1장으로 시작합니다</h2><p>가입하고 상품을 고른 뒤 범위를 정하면 됩니다. 범위는 언제든 바꾸거나 끊을 수 있습니다.</p></div>
+<a class="btn big invert" href="/signup">구매자로 시작하기</a><a class="btn big ghost" href="/contact">문의하기</a>
+</div></div></section>
+{% endblock %}

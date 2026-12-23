@@ -1,0 +1,12 @@
+{% extends "admin.html" %}
+{% block title %}분쟁{% endblock %}
+{% block main %}
+<div class="row"><h1 class="grow">분쟁</h1><a href="/admin/disputes?show={{ 'OPEN' if show == 'ALL' else 'ALL' }}">{{ '열린 것만' if show == 'ALL' else '끝난 것도 보기' }}</a></div>
+<p class="sub">분쟁이 열려 있는 동안 그 참여의 정산은 보류됩니다.</p>
+{% for d in items %}<div class="card"><div class="row"><h2 class="grow">{{ m.badge(d.status, 'case') }} <a href="/admin/pools/{{ d.pool_id }}">공동구매 {{ d.pool_id|short }}</a></h2><span class="sub">{{ d.opened_at|dt }}</span></div>
+<p>{{ d.reason }}</p>
+{% if d.status == 'OPEN' %}<form method="post" action="/admin/disputes/{{ d.id }}/resolve" class="inline">{{ m.csrf_field() }}
+<select name="outcome" aria-label="결과"><option value="REFUND_FULL">전액 환불</option><option value="REFUND_AMOUNT">일부 환불</option><option value="REJECT">기각</option></select>
+<input type="number" name="amount" min="1" placeholder="일부 환불 금액" aria-label="금액"><input type="text" name="note" placeholder="처리 내용(꼭 적기)" required maxlength="300"><button class="btn small">처리</button></form>{% else %}<p class="sub">{{ d.resolution_note }}</p>{% endif %}</div>
+{% else %}<div class="card empty">분쟁이 없습니다.</div>{% endfor %}
+{% endblock %}

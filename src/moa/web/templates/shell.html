@@ -1,0 +1,46 @@
+{% import "_m.html" as m with context %}
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{% block title %}내 화면{% endblock %} | moa</title>
+<link rel="stylesheet" href="/static/site.css">
+{% block head %}{% endblock %}
+</head>
+<body>
+<div class="shell">
+<aside class="side">
+{{ m.logo() }}
+<div class="org"><span class="avatar" aria-hidden="true">{{ me.org_name[:1] }}</span><div><b>{{ me.org_name }}</b><span class="sub">{{ me.org_kind|label }} · {{ me.email }}</span></div></div>
+{% macro item(href, text, ico) %}<a class="item {{ 'on' if path == href or (href not in ['/app', '/app/seller'] and path.startswith(href)) }}" href="{{ href }}">{{ m.icon(ico) }}{{ text }}</a>{% endmacro %}
+<nav aria-label="내 화면 메뉴">
+{% if me.org_kind == 'BUYER' %}
+{{ item('/app', '한눈에 보기', 'home') }}
+<div class="group">사기</div>
+{{ item('/app/pools', '공동구매 찾기', 'search') }}{{ item('/app/participations', '내 참여', 'box') }}{{ item('/app/approvals', '승인 대기함', 'inbox') }}
+<div class="group">맡기기</div>
+{{ item('/app/mandates', '위임장', 'file') }}{{ item('/app/intents', '구매 의도', 'target') }}{{ item('/app/subscriptions', '정기 구매', 'repeat') }}
+<div class="group">돈</div>
+{{ item('/app/payments', '결제 내역', 'card') }}
+{% else %}
+{{ item('/app/seller', '한눈에 보기', 'home') }}
+<div class="group">팔기</div>
+{{ item('/app/seller/products', '단가표', 'tag') }}{{ item('/app/seller/rfqs', '견적 요청함', 'inbox') }}{{ item('/app/seller/orders', '발주와 출고', 'truck') }}
+<div class="group">돈</div>
+{{ item('/app/seller/settlements', '정산 내역', 'wallet') }}
+{% endif %}
+<div class="group">설정</div>
+{{ item('/app/agent-keys', '에이전트 키', 'key') }}{{ item('/app/notifications', '알림', 'bell') }}
+</nav>
+<div class="gap"></div>
+<form method="post" action="/logout">{{ m.csrf_field() }}<button class="btn small ghost">로그아웃</button></form>
+</aside>
+<main class="main">
+{{ m.flash(msg, err, error) }}
+{% block main %}{% endblock %}
+</main>
+</div>
+</body>
+</html>

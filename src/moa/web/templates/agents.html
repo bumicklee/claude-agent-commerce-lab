@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}에이전트 연결{% endblock %}
+{% block main %}<div class="wrap section">
+<div class="pagehead"><p class="eyebrow">{{ m.icon('bot', 'sm') }} 에이전트</p><h1>에이전트 연결</h1><p class="sub">구매 에이전트는 HTTP와 MCP 2가지 방법으로 연결합니다. 어느 쪽이든 같은 규칙을 지납니다.</p></div>
+<div class="grid g2">
+<div class="card"><h2>연결 순서</h2><ol class="steps">
+<li>가입하고 상품마다 위임장에 서명합니다.</li><li>내 화면의 「에이전트 키」에서 키를 만듭니다. 키 원문은 1번만 보입니다.</li>
+<li>키를 에이전트를 띄우는 쪽의 환경 변수로 줍니다. 프롬프트에 적지 않습니다.</li><li>에이전트가 공동구매를 찾아 참여합니다. 범위를 넘으면 승인 대기함에 요청이 옵니다.</li></ol></div>
+<div class="card"><h2>에이전트가 할 수 있는 일과 없는 일</h2>
+<table><tr><th>할 수 있음</th><th>할 수 없음</th></tr>
+<tr><td>모집 중인 공동구매 찾기<br>위임 범위 안에서 참여, 철회<br>내 참여, 위임장, 승인 요청, 알림 읽기<br>후발 참여</td><td>결제<br>승인과 거부<br>위임장 만들기, 바꾸기<br>다른 조직의 자료 읽기</td></tr></table></div>
+</div>
+<div class="card"><h2>MCP로 연결하기</h2>
+<pre class="keybox mono">MOA_AGENT_KEY=(내 화면에서 만든 키) uv run python -m moa.mcp.server</pre>
+<p class="sub">HTTP로 쓸 때는 <code>Authorization: Bearer (키)</code> 헤더로 <code>/agent/v1/...</code>을 부릅니다. 전체 목록은 <a href="/docs">API 문서</a>에 있습니다.</p></div>
+</div>{% endblock %}

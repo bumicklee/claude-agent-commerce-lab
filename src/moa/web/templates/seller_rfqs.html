@@ -1,0 +1,14 @@
+{% extends "shell.html" %}
+{% block title %}견적 요청함{% endblock %}
+{% block main %}
+<h1>견적 요청함</h1><p class="sub">협상은 3번까지 주고받습니다. 모든 제안은 규칙 검사를 통과해야 후보가 됩니다.</p>
+{% for r in rfqs %}<div class="card"><div class="row"><h2 class="grow">요청 수량 {{ num(r.requested_quantity) }}개 {{ m.badge(r.status) }}</h2><span class="sub">{{ r.created_at|dt }} · 공동구매 {{ r.pool_id|short }}</span></div>
+<table><tr><th>차례</th><th>보낸 쪽</th><th class="num">단가</th><th>납기</th><th>수락</th><th>설명</th></tr>
+{% for o in r.offers %}<tr><td>{{ o.round_number }}</td><td>{{ '플랫폼' if o.sender_type == 'ORCHESTRATOR' else '우리' }}</td><td class="num">{{ o.unit_price|won }}</td><td>{{ o.lead_time_days }}일</td><td>{{ '예' if o.accepts else '-' }}</td><td>{{ o.rationale }}</td></tr>
+{% else %}<tr><td colspan="6" class="empty">아직 주고받은 제안이 없습니다.</td></tr>{% endfor %}</table>
+{% if r.status in ['SENT', 'ANSWERED'] %}<form method="post" action="/app/seller/rfqs/{{ r.id }}/offers" class="inline">{{ m.csrf_field() }}
+<input type="number" name="unit_price" min="1" placeholder="단가(원)" aria-label="단가"><input type="number" name="lead_time_days" min="0" placeholder="납기(일)" aria-label="납기"><input type="text" name="rationale" placeholder="설명(선택)" maxlength="300">
+<label class="check"><input type="checkbox" name="accepts" value="yes"><span>상대의 마지막 조건을 수락</span></label>
+<button class="btn small" name="do" value="offer">제안 보내기</button><button class="btn small ghost" name="do" value="decline">사양하기</button></form>{% endif %}
+</div>{% else %}<div class="card empty">받은 견적 요청이 없습니다.</div>{% endfor %}
+{% endblock %}

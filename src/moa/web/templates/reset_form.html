@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}새 비밀번호{% endblock %}
+{% block main %}<div class="wrap section"><div class="card narrow"><h1>새 비밀번호</h1>
+{{ m.flash('', '', error) }}
+<form method="post" action="{{ action }}" class="stack">{{ m.csrf_field() }}
+<label>새 비밀번호<input type="password" name="password" required minlength="10" autocomplete="new-password"><small>10자 이상</small></label>
+<label>한 번 더<input type="password" name="password2" required minlength="10" autocomplete="new-password"></label>
+<button class="btn">바꾸기</button></form><p class="sub">바꾸면 로그인해 둔 기기에서 모두 로그아웃됩니다.</p></div></div>{% endblock %}

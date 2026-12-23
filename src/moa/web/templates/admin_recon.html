@@ -1,0 +1,17 @@
+{% extends "admin.html" %}
+{% block title %}대사{% endblock %}
+{% block main %}
+<div class="row"><h1 class="grow">대사</h1><form method="post" action="/admin/recon/run" class="inline">{{ m.csrf_field() }}<button class="btn small">지금 대사 돌리기</button></form></div>
+<p class="sub">우리 원장과 결제사의 기록을 맞춰 봅니다. 맞으면 자동으로 복구하고, 맞지 않으면 보류하거나 긴급 정지를 켭니다.</p>
+<div class="card"><p>항등식: {% if identity.balanced %}<span class="badge ok">맞음</span>{% else %}<span class="badge bad">어긋남 {{ identity.difference|won }}</span>{% endif %} <a href="/admin/recon?show={{ 'OPEN' if show == 'ALL' else 'ALL' }}">{{ '열린 것만' if show == 'ALL' else '처리한 것도 보기' }}</a></p>
+<table><tr><th>때</th><th>코드</th><th>결제 번호</th><th>조치</th><th>상태</th><th>내용</th><th></th></tr>
+{% for a in items %}<tr><td>{{ a.created_at|dt }}</td><td class="mono">{{ a.code }}</td><td class="mono">{{ a.payment_id }}</td><td>{{ m.badge(a.action) }}</td><td>{{ m.badge(a.status) }}</td><td class="mono sub">{{ a.detail }}</td>
+<td>{% if a.status == 'OPEN' %}<form method="post" action="/admin/recon/{{ a.id }}/resolve" class="inline">{{ m.csrf_field() }}<input type="text" name="note" placeholder="확인한 내용" required maxlength="300"><label class="check"><input type="checkbox" name="release_hold" value="yes"><span>보류 풀기</span></label><button class="btn small">처리</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="7" class="empty">불일치가 없습니다.</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>금액 불일치, 결과를 모르는 결제</h2><table><tr><th>결제 번호</th><th>조직</th><th class="num">주문 금액</th><th>상태</th><th>내용</th><th></th></tr>
+{% for p in odd %}<tr><td class="mono">{{ p.payment_id }}</td><td>{{ p.org_name }}</td><td class="num">{{ p.amount|won }}</td><td>{{ m.badge(p.status) }}</td><td class="sub">{{ p.failure }}</td>
+<td>{% if p.status == 'MISMATCH' %}<form method="post" action="/admin/payments/{{ p.payment_id }}/void-mismatch" class="inline">{{ m.csrf_field() }}<input type="text" name="reason" placeholder="사유" required maxlength="200"><button class="btn small danger">돈을 돌려주고 닫기</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="6" class="empty">없습니다.</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>최근 대사</h2><table><tr><th>시작</th><th>끝</th><th class="num">확인</th><th class="num">발견</th><th>누가</th></tr>
+{% for r in runs %}<tr><td>{{ r.started_at|dt }}</td><td>{{ r.finished_at|dt }}</td><td class="num">{{ r.checked }}</td><td class="num">{{ r.found }}</td><td>{{ r.run_by }}</td></tr>{% else %}<tr><td colspan="5" class="empty">아직 돌린 적이 없습니다.</td></tr>{% endfor %}</table></div>
+{% endblock %}

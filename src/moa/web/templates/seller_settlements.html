@@ -1,0 +1,9 @@
+{% extends "shell.html" %}
+{% block title %}정산 내역{% endblock %}
+{% block main %}
+<h1>정산 내역</h1><p class="sub">구매자가 수령을 확인했거나 출고 뒤 7일이 지난 참여부터 정산됩니다. 분쟁이 접수된 참여는 보류됩니다. 수수료는 정산할 금액에서 미리 뺀 값입니다.</p>
+<div class="card"><table><tr><th>상품</th><th>상태</th><th class="num">받을 금액</th><th class="num">지급된 금액</th><th class="num">보류</th><th>지급 기록</th></tr>
+{% for r in rows %}<tr><td>{{ r.sku_name }}</td><td>{{ m.badge(r.status) }}</td><td class="num">{{ r.payable|won }}</td><td class="num">{{ r.paid_out|won }}</td><td class="num">{{ r.held }}건</td>
+<td>{% for p in r.payouts or [] %}{{ p.amount|won }} {{ m.badge(p.status) }} <span class="sub mono">{{ p.transfer_ref }}</span><br>{% else %}<span class="sub">-</span>{% endfor %}</td></tr>
+{% else %}<tr><td colspan="6" class="empty">정산할 거래가 없습니다.</td></tr>{% endfor %}</table></div>
+{% endblock %}

@@ -1,0 +1,2 @@
+<div class="card"><div class="row"><h2 class="grow">알림</h2><a href="/app/notifications">모두 보기</a></div>
+{% for n in notes %}<p>{{ m.badge(n.severity) }} <b>{{ n.title }}</b><br><span class="sub">{{ n.body }} · {{ n.created_at|dt }}</span></p>{% else %}<p class="empty">새 알림이 없습니다.</p>{% endfor %}</div>

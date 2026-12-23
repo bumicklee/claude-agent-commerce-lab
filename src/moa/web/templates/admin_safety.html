@@ -1,0 +1,11 @@
+{% extends "admin.html" %}
+{% block title %}긴급 정지{% endblock %}
+{% block main %}
+<h1>긴급 정지</h1><p class="sub">켜면 결제창 준비, 등록한 카드 결제, 정산 지급이 모두 멈춥니다. 조회와 환불은 계속 됩니다. 대사가 돈이 맞지 않는 것을 발견하면 스스로 켭니다.</p>
+<div class="card"><p>지금: {% if kill.enabled %}<span class="badge bad">켜짐</span> {{ kill.reason }} <span class="sub">({{ kill.set_by }}, {{ kill.set_at|dt }})</span>{% else %}<span class="badge ok">꺼짐</span>{% endif %}</p>
+<form method="post" action="/admin/safety" class="stack">{{ m.csrf_field() }}<input type="hidden" name="enabled" value="{{ 'no' if kill.enabled else 'yes' }}">
+<label>이유<input type="text" name="reason" required maxlength="300"></label>
+<button class="btn {{ '' if kill.enabled else 'danger' }}">{{ '긴급 정지 풀기' if kill.enabled else '긴급 정지 켜기' }}</button></form></div>
+<div class="card"><h2>기록</h2><table><tr><th>때</th><th>누가</th><th>무엇을</th><th>내용</th></tr>
+{% for a in log %}<tr><td>{{ a.at|dt }}</td><td>{{ a.actor_kind }}</td><td class="mono">{{ a.action }}</td><td class="mono">{{ a.detail|compact }}</td></tr>{% else %}<tr><td colspan="4" class="empty">기록이 없습니다.</td></tr>{% endfor %}</table></div>
+{% endblock %}

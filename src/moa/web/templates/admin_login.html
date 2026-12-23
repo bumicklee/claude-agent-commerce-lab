@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}운영자 로그인{% endblock %}
+{% block main %}<div class="wrap section"><div class="card narrow"><h1>운영자 로그인</h1>
+<p class="sub">운영자 계정은 서버에서 <code>moa create-operator</code>로만 만듭니다.</p>
+{{ m.flash(msg, err, error) }}
+<form method="post" action="/admin/login" class="stack">{{ m.csrf_field() }}
+<label>이메일<input type="email" name="email" required value="{{ email }}" autocomplete="username"></label>
+<label>비밀번호<input type="password" name="password" required autocomplete="current-password"></label>
+<button class="btn">로그인</button></form></div></div>{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "admin.html" %}
+{% block title %}{{ pool.sku_name }}{% endblock %}
+{% block main %}
+<p><a href="/admin/pools">공동구매</a> /</p>
+<h1>{{ pool.sku_name }} {{ m.badge(pool.status) }}</h1><p class="sub mono">{{ pool.id }}</p>
+<div class="grid g2">
+<div class="card"><h2>상태</h2><dl class="kv"><dt>수량</dt><dd>{{ num(pool.current_quantity) }} / 목표 {{ num(pool.target_quantity) }}{% if pool.max_quantity %} / 최대 {{ num(pool.max_quantity) }}{% endif %}</dd>
+<dt>마감</dt><dd>{{ pool.deadline_at|dt }} (연장 {{ pool.extended_count }}번)</dd><dt>공급자</dt><dd>{{ pool.seller_name or '-' }}</dd>
+<dt>구매 단가</dt><dd>{{ pool.buyer_unit_price|won }}</dd><dt>공급 단가</dt><dd>{{ pool.seller_unit_price|won }}</dd><dt>확정한 때</dt><dd>{{ pool.locked_at|dt }}</dd>
+<dt>후발 참여</dt><dd>{{ pool.late_join_until|dt }}</dd><dt>출고</dt><dd>{% if pool.shipment %}{{ pool.shipment.carrier }} {{ pool.shipment.tracking_no }}{% else %}-{% endif %}</dd></dl></div>
+<div class="card"><h2>다음에 할 일</h2>
+{% macro go(action, label, cls='btn small') %}<form method="post" action="/admin/pools/{{ pool.id }}/{{ action }}" class="inline">{{ m.csrf_field() }}{{ caller() }}<button class="{{ cls }}">{{ label }}</button></form>{% endmacro %}
+{% if pool.status == 'DRAFT' %}{% call go('open', '모집 시작') %}{% endcall %}{% endif %}
+{% if pool.status == 'OPEN' %}<p>{% call go('negotiation-open', '견적 요청 보내기') %}<label class="check"><input type="checkbox" name="force" value="yes"><span>목표에 못 미쳐도</span></label>{% endcall %}</p>
+<p>{% call go('extend', '마감 늦추기', 'btn small ghost') %}<input type="number" name="days" min="1" max="30" value="3" aria-label="일">일{% endcall %}</p>{% endif %}
+{% if pool.status == 'NEGOTIATING' %}<p>{% call go('negotiation-run', '협상 진행') %}{% endcall %} {% call go('lock', '조건 확정') %}{% endcall %}</p><p class="sub">확정하면 참여마다 위임을 다시 검사합니다. 넘는 참여는 승인 대기가 됩니다.</p>{% endif %}
+{% if pool.status in ['DRAFT', 'OPEN', 'NEGOTIATING'] %}<p>{% call go('cancel', '취소', 'btn small danger') %}<input type="text" name="reason" placeholder="사유" required maxlength="200">{% endcall %}</p>{% endif %}
+{% if pool.status == 'LOCKED' %}<p>{% call go('order', '공급자에게 발주') %}<label class="check"><input type="checkbox" name="force" value="yes"><span>결제하지 않은 참여를 빼고</span></label>{% endcall %}</p>
+<p>{% call go('late-join-close', '후발 참여 닫기', 'btn small ghost') %}{% endcall %}</p>{% endif %}
+{% if pool.status in ['LOCKED', 'ORDERED', 'FULFILLING'] %}<p>{% call go('cancel-after-lock', '취소하고 모두 환불', 'btn small danger') %}<input type="text" name="reason" placeholder="사유" required maxlength="200">{% endcall %}</p>
+<p>{% call go('settlement-approve', '정산 승인') %}{% endcall %}</p>{% endif %}
+</div></div>
+<div class="card"><h2>참여</h2><table><tr><th>조직</th><th class="num">수량</th><th>경로</th><th>참여</th><th>결제</th><th>정산</th></tr>
+{% for p in pool.participations %}<tr><td>{{ p.org_name }}</td><td class="num">{{ num(p.quantity) }}</td><td>{{ p.joined_via|label }}</td><td>{{ m.badge(p.status) }}</td>
+<td>{% if p.pay_status %}{{ m.badge(p.pay_status) }} {{ p.pay_amount|won }}{% if p.cancelled_amount %} <span class="sub">(환불 {{ p.cancelled_amount|won }})</span>{% endif %}{% else %}-{% endif %}</td>
+<td>{% if p.settle_status %}{{ m.badge(p.settle_status) }} <span class="sub">{{ p.hold_reason }}</span>{% else %}-{% endif %}</td></tr>{% else %}<tr><td colspan="6" class="empty">참여가 없습니다.</td></tr>{% endfor %}</table></div>
+{% if nego and nego.offers %}<div class="card"><h2>협상</h2><table><tr><th>차례</th><th>보낸 쪽</th><th class="num">단가</th><th>납기</th><th>수락</th><th>규칙 판정</th><th>설명(바깥 글)</th></tr>
+{% for o in nego.offers %}<tr><td>{{ o.round_number }}</td><td>{{ {'ORCHESTRATOR': '오케스트레이터', 'SELLER_AGENT': '공급 에이전트', 'SELLER_HUMAN': '공급자'}[o.sender_type] }}</td><td class="num">{{ o.unit_price|won }}</td><td>{{ o.lead_time_days }}일</td><td>{{ '예' if o.accepts else '-' }}</td>
+<td>{% if o.verdict_status == 'PASSED' %}<span class="badge ok">통과</span>{% elif o.verdict_status %}<span class="badge bad">차단</span> <span class="sub">{{ o.reason_codes|join(', ') }}</span>{% endif %}</td><td>{{ o.rationale }}</td></tr>{% endfor %}</table></div>{% endif %}
+{% if ledger %}<div class="card"><h2>원장</h2><table><tr><th>때</th><th>종류</th><th class="num">금액</th><th>메모</th></tr>
+{% for e in ledger.entries %}<tr><td>{{ e.created_at|dt }}</td><td class="mono">{{ e.entry_type }}</td><td class="num">{{ e.amount|won }}</td><td>{{ e.memo }}</td></tr>{% else %}<tr><td colspan="4" class="empty">아직 돈이 움직이지 않았습니다.</td></tr>{% endfor %}</table>
+<p>항등식: {% if ledger.identity.balanced %}<span class="badge ok">맞음</span>{% else %}<span class="badge bad">어긋남</span>{% endif %}{% if spread %} · 개당 차익 {{ spread.spread_per_unit|won }}{% endif %}</p></div>{% endif %}
+<div class="card"><h2>감사 기록</h2><table><tr><th>때</th><th>누가</th><th>무엇을</th><th>내용</th></tr>
+{% for a in audit %}<tr><td>{{ a.at|dt }}</td><td>{{ a.actor_kind }}</td><td class="mono">{{ a.action }}</td><td class="mono">{{ a.detail|compact }}</td></tr>{% endfor %}</table></div>
+{% endblock %}

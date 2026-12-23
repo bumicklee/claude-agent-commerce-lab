@@ -1,0 +1,9 @@
+{% extends "admin.html" %}
+{% block title %}감사 기록{% endblock %}
+{% block main %}
+<h1>감사 기록</h1><p class="sub">추가만 되는 기록입니다. DB가 수정과 삭제를 막습니다.</p>
+<div class="card"><form method="get" action="/admin/audit" class="inline"><input type="text" name="target_kind" placeholder="대상 종류(pool, payment...)" value="{{ q.target_kind }}"><input type="text" name="target_id" placeholder="대상 ID" value="{{ q.target_id }}"><input type="text" name="action" placeholder="동작(pool.lock...)" value="{{ q.action }}"><button class="btn small">찾기</button></form>
+<table><tr><th>번호</th><th>때</th><th>누가</th><th>무엇을</th><th>대상</th><th>내용</th></tr>
+{% for a in rows %}<tr><td>{{ a.id }}</td><td>{{ a.at|dt }}</td><td>{{ a.actor_kind }}<br><span class="sub mono">{{ a.actor_id|short }}</span></td><td class="mono">{{ a.action }}</td><td class="mono">{{ a.target_kind }}<br>{{ a.target_id|short }}</td><td class="mono sub">{{ a.detail|compact }}</td></tr>
+{% else %}<tr><td colspan="6" class="empty">맞는 기록이 없습니다.</td></tr>{% endfor %}</table></div>
+{% endblock %}

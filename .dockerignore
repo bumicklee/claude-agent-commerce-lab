@@ -1,0 +1,12 @@
+.venv
+.devdb
+.env
+.env.*
+!.env.example
+out
+tests
+docs
+.git
+.claude
+**/__pycache__
+*.log

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ sku.name }} 공동구매{% endblock %}
+{% block main %}<div class="wrap section">
+<p class="crumb"><a href="/pools">공동구매</a> /</p>
+<div class="pagehead"><div class="row"><span class="thumb lg">{{ m.icon('box') }}</span><div class="grow"><h1>{{ sku.name }}</h1><p>{{ m.badge(pool.status) }} <span class="sub">{{ sku.kind }} · {{ pool.region }}</span></p></div></div></div>
+<div class="grid g-main">
+<div class="stackv">
+<div class="card"><h2>지금 상태</h2>
+<div class="row"><span class="grow sub">달성률 {{ pool.achievement_bps|pct }}</span><span class="sub">{{ num(pool.current_quantity) }} / {{ num(pool.target_quantity) }}개</span></div>
+{{ m.bar(pool.achievement_bps, 'big') }}
+<dl class="kv"><dt>달성률</dt><dd>{{ pool.achievement_bps|pct }} ({{ num(pool.current_quantity) }} / {{ num(pool.target_quantity) }}개)</dd>
+{% if pool.next_tier %}<dt>다음 가격 단계</dt><dd>{{ num(pool.next_tier.min_quantity) }}개가 되면 {{ pool.next_tier.unit_price|won }}</dd>{% endif %}
+<dt>마감</dt><dd>{{ pool.deadline_at|dt }} ({{ pool.seconds_left|left }})</dd>
+<dt>납기 상한</dt><dd>{{ pool.max_lead_time_days }}일</dd></dl>
+</div>
+<div class="card"><h2>가격 단계</h2><p class="sub">모인 수량이 늘수록 단가가 내려갑니다.</p>{{ m.tiers(pool) }}</div>
+{% if sku.description %}<div class="card"><h2>상품 설명</h2><p>{{ sku.description }}</p><p class="sub">공급자가 적은 글입니다.</p></div>{% endif %}
+</div>
+<div class="stackv">
+<div class="card"><p class="sub">지금 수량 기준 단가</p><p><b class="price xl">{{ pool.expected_unit_price|won }}</b></p>
+{% if pool.status == 'OPEN' %}<p><a class="btn big block" href="{{ '/app/pools' if me else '/login?next=/app/pools' }}">참여하기</a></p>{% endif %}
+<p class="sub">표시한 단가는 모인 수량에 따른 예상 값입니다. 실제 단가는 공급자와 협상한 뒤 확정되고, 확정된 값이 위임 범위를 넘으면 주인의 승인을 받습니다.</p></div>
+{% if late %}<div class="card tint"><h2>후발 참여를 받고 있습니다</h2>
+<p>확정 단가 <b>{{ late.unit_price|won }}</b>, 남은 수량 {{ num(late.remaining_quantity) }}개, {{ late.late_join_until|dt }}까지.</p>
+<p class="sub">후발 참여 고지: 먼저 참여한 구매자와 같은 가격으로 참여합니다. 늦게 들어온 물량으로 공급 단가가 내려가면 그 차이는 플랫폼의 수익이 됩니다(이용약관의 「후발 참여와 차익」).</p></div>{% endif %}
+<div class="card flat"><ul class="ticks"><li>참여는 위임 범위 안에서만 됩니다.</li><li>조건이 확정된 뒤에만 결제합니다.</li><li>수령을 확인해야 공급자에게 정산됩니다.</li></ul></div>
+</div>
+</div>
+</div>{% endblock %}

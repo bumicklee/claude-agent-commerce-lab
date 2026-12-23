@@ -1,0 +1,31 @@
+{% import "_m.html" as m with context %}
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}moa{% endblock %} | moa 에이전트 공동구매</title>
+<meta name="description" content="구매 조건만 맡기면 에이전트가 수요를 모으고, 맡긴 범위 안에서만 참여합니다.">
+<meta name="theme-color" content="#0f7f70">
+<link rel="stylesheet" href="/static/site.css">
+</head>
+<body>
+{% if env_name != 'production' %}<div class="envbar"><p class="sub"><b>실습용 서비스입니다.</b> 실제 결제, 실제 송금, 실제 메일은 없습니다.</p></div>{% endif %}
+<header class="top"><div class="wrap">
+{{ m.logo() }}
+{% macro nav(href, text) %}<a href="{{ href }}"{% if path is defined and path.startswith(href) %} class="on" aria-current="page"{% endif %}>{{ text }}</a>{% endmacro %}
+<nav aria-label="주 메뉴">{{ nav('/pools', '공동구매') }}{{ nav('/agents', '에이전트 연결') }}{{ nav('/contact', '문의') }}</nav>
+<div class="auth">{% if me %}<a class="btn small" href="/app">내 화면</a>{% else %}<a href="/login">로그인</a><a class="btn small" href="/signup">가입하기</a>{% endif %}</div>
+</div></header>
+<main>{% block main %}{% endblock %}</main>
+<footer class="foot"><div class="wrap">
+<div class="cols">
+<div>{{ m.logo() }}<p>조건만 맡기면 에이전트가 수요를 모으고, 맡긴 범위 안에서만 참여하는 B2B 공동구매.</p></div>
+<div><h3>서비스</h3><a href="/pools">공동구매</a><a href="/agents">에이전트 연결</a><a href="/signup">구매자로 시작하기</a><a href="/signup?kind=SELLER">공급자로 입점하기</a></div>
+<div><h3>약관과 정책</h3><a href="/terms">이용약관</a><a href="/privacy">개인정보 처리방침</a><a href="/refund-policy">환불 규정</a></div>
+<div><h3>도움</h3><a href="/contact">문의</a><a href="/docs">API 문서</a><a href="/login">로그인</a></div>
+</div>
+<div class="fine"><p>moa(코드 이름). 학습용 참고 구현입니다. 약관과 규정은 초안이며 법률 자문이 아닙니다.</p></div>
+</div></footer>
+</body>
+</html>

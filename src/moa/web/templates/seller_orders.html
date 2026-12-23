@@ -1,0 +1,12 @@
+{% extends "shell.html" %}
+{% block title %}발주와 출고{% endblock %}
+{% block main %}
+<h1>발주와 출고</h1>
+<div class="card"><table><tr><th>상품</th><th class="num">확정 수량</th><th class="num">결제된 수량</th><th class="num">공급 단가</th><th>상태</th><th>출고</th></tr>
+{% for o in orders %}<tr><td>{{ o.sku_name }}<br><span class="sub">확정 {{ o.locked_at|dt }}</span></td><td class="num">{{ num(o.current_quantity) }}</td><td class="num">{{ num(o.paid_quantity) }}</td><td class="num">{{ o.seller_unit_price|won }}</td><td>{{ m.badge(o.status) }}</td>
+<td>{% if o.shipped_at %}{{ o.carrier }} <span class="mono">{{ o.tracking_no }}</span><br><span class="sub">{{ o.shipped_at|dt }}</span>
+{% elif o.status == 'ORDERED' %}<form method="post" action="/app/seller/orders/{{ o.id }}/ship" class="inline">{{ m.csrf_field() }}<input type="text" name="carrier" placeholder="택배사" required maxlength="40"><input type="text" name="tracking_no" placeholder="운송장 번호" required maxlength="40"><button class="btn small">출고 등록</button></form>
+{% else %}<span class="sub">발주를 기다리는 중</span>{% endif %}</td></tr>
+{% else %}<tr><td colspan="6" class="empty">확정된 공동구매가 없습니다.</td></tr>{% endfor %}</table>
+<p class="sub">발주는 결제가 끝난 수량으로 운영자가 냅니다. 발주 전에는 출고를 등록할 수 없습니다.</p></div>
+{% endblock %}

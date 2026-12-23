@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}로그인{% endblock %}
+{% block main %}<div class="wrap auth-wrap">
+<div class="auth-side"><p class="eyebrow">{{ m.icon('bot', 'sm') }} 에이전트 공동구매</p><h2>맡긴 범위 안에서만 움직입니다</h2>
+<ul class="ticks"><li>승인 대기함에서 범위를 넘은 요청을 확인합니다.</li><li>위임장은 언제든 바꾸거나 끊을 수 있습니다.</li><li>결제와 환불 내역을 한곳에서 봅니다.</li></ul></div>
+<div class="card narrow"><h1>로그인</h1>
+{{ m.flash(msg, err, error) }}
+<form method="post" action="/login" class="stack">{{ m.csrf_field() }}<input type="hidden" name="next" value="{{ next }}">
+<label>이메일<input type="email" name="email" required value="{{ email }}" autocomplete="username"></label>
+<label>비밀번호<input type="password" name="password" required autocomplete="current-password"></label>
+<button class="btn block">로그인</button></form>
+{% if unverified %}<form method="post" action="/signup/resend" class="stack">{{ m.csrf_field() }}<input type="hidden" name="email" value="{{ email }}"><button class="btn ghost block">확인 메일 다시 받기</button></form>{% endif %}
+<p class="sub"><a href="/reset">비밀번호를 잊었습니다</a> · <a href="/signup">가입하기</a></p></div></div>{% endblock %}

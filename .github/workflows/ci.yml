@@ -1,0 +1,66 @@
+# moa CI. 이 파일은 작성만 했습니다. 깃허브에서 실제로 돌려 확인하지 않았습니다.
+# 처음 올린 뒤 Actions 탭에서 초록불을 직접 확인하세요.
+#
+# - 실제 결제사, 실제 모델 API를 부르지 않습니다. 시크릿을 하나도 쓰지 않습니다.
+# - 포크에서 온 PR도 같은 내용으로 돕니다(시크릿이 없으므로 pull_request 이벤트로 충분합니다).
+# - 액션은 주 버전 태그로 적었습니다. 실제 서비스에서는 커밋 해시로 고정하는 쪽이 안전합니다.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: moa
+          POSTGRES_DB: moa
+          POSTGRES_HOST_AUTH_METHOD: trust   # CI 안의 임시 DB에서만. 운영 DB에는 쓰지 않습니다
+        ports:
+          - 54329:5432
+        options: >-
+          --health-cmd "pg_isready -U moa -d moa"
+          --health-interval 2s
+          --health-timeout 2s
+          --health-retries 30
+    env:
+      MOA_ENV: test
+      PAYMENT_PROVIDER: fake
+      MOA_LLM: fake
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: 의존성 설치(잠금 파일 그대로)
+        run: uv sync --frozen
+      - name: 규칙 테스트(DB 없이, 1초 안)
+        run: uv run pytest -o addopts="" -q tests/v0
+      - name: 버전 사이의 의존 방향
+        run: uv run python tools/make_starter.py check
+      - name: 전체 테스트
+        run: uv run pytest -o addopts="" -q
+      - name: 시연(확인 줄이 모두 맞아야 통과)
+        run: uv run python tools/demo.py
+      - name: 협상 평가 시나리오
+        run: uv run python tools/eval_negotiation.py
+      - name: 실습용이 아닌 키 모양이 저장소에 없는지
+        run: |
+          if grep -RInE "(sk-ant-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----)" --exclude-dir=.venv --exclude-dir=.git --exclude=ci.yml . ; then
+            echo "키처럼 보이는 값이 있습니다. 지우고, 이미 올라간 값이면 폐기하세요."; exit 1
+          fi

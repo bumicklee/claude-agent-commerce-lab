@@ -1,0 +1,32 @@
+{% extends "shell.html" %}
+{% block title %}참여 상세{% endblock %}
+{% block main %}
+<p><a href="/app/participations">내 참여</a> /</p>
+<h1>{{ p.sku_name }} {{ num(p.quantity) }}개</h1><p>{{ m.badge(p.status) }} <span class="sub">공동구매 {{ p.pool_status|label }} · {{ p.joined_via|label }} 참여</span></p>
+<div class="grid g2">
+<div class="card"><h2>진행</h2><dl class="kv">
+<dt>참여한 때</dt><dd>{{ p.created_at|dt }}</dd>
+<dt>단가</dt><dd>{{ (p.buyer_unit_price or p.committed_unit_price)|won }}{% if not p.buyer_unit_price %} <span class="sub">(확정 전, 최대 값)</span>{% endif %}</dd>
+<dt>조건 확정</dt><dd>{{ p.locked_at|dt }}</dd>
+<dt>결제</dt><dd>{% if p.pay_status %}{{ m.badge(p.pay_status) }} {{ p.pay_amount|won }} ({{ p.pay_path|label }}){% if p.cancelled_amount %}, 환불 {{ p.cancelled_amount|won }}{% endif %}{% else %}-{% endif %}</dd>
+<dt>출고</dt><dd>{% if p.shipped_at %}{{ p.carrier }} {{ p.tracking_no }} ({{ p.shipped_at|dt }}){% else %}-{% endif %}</dd>
+<dt>분쟁</dt><dd>{% if p.dispute_status %}{{ m.badge(p.dispute_status, 'case') }}{% else %}-{% endif %}</dd></dl>
+<p class="row">
+{% if p.status == 'CONFIRMED' and p.pool_status == 'LOCKED' and p.pay_status in [none, 'READY', 'FAILED'] and p.joined_via != 'REORDER' %}<a class="btn" href="/app/pay/{{ p.id }}">결제하기</a>{% endif %}
+{% if p.pay_status in ['PAID', 'PARTIAL_CANCELLED', 'CANCELLED'] %}<a class="btn ghost" href="/app/payments/{{ p.payment_id }}/receipt">영수증</a>{% endif %}
+{% if p.status in ['JOINED', 'PENDING_APPROVAL'] and p.pool_status in ['OPEN', 'NEGOTIATING'] %}<form method="post" action="/app/participations/{{ p.id }}/withdraw" class="inline">{{ m.csrf_field() }}<button class="btn ghost">참여 철회</button></form>{% endif %}
+{% if p.status == 'PAID' and p.shipped_at %}<form method="post" action="/app/participations/{{ p.id }}/receipt" class="inline">{{ m.csrf_field() }}<button class="btn">수령 확인</button></form>{% endif %}
+</p></div>
+<div class="card"><h2>환불 내역</h2><table><tr><th>종류</th><th class="num">금액</th><th>사유</th><th>상태</th></tr>
+{% for r in refunds %}<tr><td>{{ r.kind|label }}{% if r.quantity %} {{ r.quantity }}개{% endif %}</td><td class="num">{{ r.amount|won }}</td><td>{{ r.reason }}</td><td>{{ m.badge(r.status) }}</td></tr>{% else %}<tr><td colspan="4" class="empty">없습니다.</td></tr>{% endfor %}</table></div>
+</div>
+{% if p.status in ['PAID', 'RECEIVED'] %}<div class="grid g2">
+{% if p.pool_status == 'LOCKED' %}<div class="card"><h2>결제 취소(전액 환불)</h2><form method="post" action="/app/participations/{{ p.id }}/refund" class="stack">{{ m.csrf_field() }}<input type="hidden" name="idem" value="{{ idem }}">
+<input type="hidden" name="kind" value="FULL">
+<label>사유<input type="text" name="reason" required maxlength="500"></label><button class="btn ghost">전액 환불 요청</button></form>
+<p class="sub">발주 전에는 전액 취소를 직접 요청할 수 있습니다. 발주된 뒤나 일부만 환불받을 때는 분쟁으로 접수하세요. 같은 요청을 2번 눌러도 1번만 처리됩니다.</p></div>{% endif %}
+<div class="card"><h2>분쟁 접수</h2><form method="post" action="/app/participations/{{ p.id }}/dispute" class="stack">{{ m.csrf_field() }}
+<label>무슨 일이 있었나요<textarea name="reason" required maxlength="500"></textarea></label><button class="btn ghost">분쟁 접수</button></form>
+<p class="sub">발주된 뒤의 환불과 부분 환불은 분쟁으로 요청합니다. 접수하면 운영자가 확인할 때까지 이 참여의 정산이 보류됩니다.</p></div>
+</div>{% endif %}
+{% endblock %}

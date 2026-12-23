@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block main %}<div class="wrap section"><div class="card narrow"><h1>{{ title }}</h1><p>{{ body }}</p>
+<p><a class="btn ghost" href="{{ '/admin' if admin else '/' }}">처음 화면으로</a></p></div></div>{% endblock %}

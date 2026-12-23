@@ -1,0 +1,16 @@
+{% extends "shell.html" %}
+{% block title %}공동구매 찾기{% endblock %}
+{% block main %}
+<h1>공동구매 찾기</h1>
+{% set mandated = mandates|selectattr('status', 'equalto', 'ACTIVE')|map(attribute='sku_id')|map('string')|list %}
+<div class="card"><h2>모집 중</h2><table><tr><th>상품</th><th class="num">지금 단가</th><th>달성률</th><th>마감까지</th><th>참여</th></tr>
+{% for p in pools %}<tr><td><a href="/pools/{{ p.id }}">{{ p.sku_name }}</a></td><td class="num">{{ p.expected_unit_price|won }}<br><span class="sub">최대 {{ p.ceiling_unit_price|won }}</span></td><td>{{ m.bar(p.achievement_bps) }}<span class="sub">{{ num(p.current_quantity) }} / {{ num(p.target_quantity) }}</span></td><td>{{ p.seconds_left|left }}</td>
+<td>{% if p.sku_id|string in mandated %}<form method="post" action="/app/pools/{{ p.id }}/join" class="inline">{{ m.csrf_field() }}<input type="number" name="quantity" min="1" value="10" aria-label="수량"><button class="btn small">참여</button></form>{% else %}<a href="/app/mandates">위임장 먼저 서명</a>{% endif %}</td></tr>
+{% else %}<tr><td colspan="5" class="empty">지금 모집 중인 공동구매가 없습니다.</td></tr>{% endfor %}</table>
+<p class="sub">참여는 위임 범위 안에서만 됩니다. 「최대」는 목표 수량이 모였을 때의 단가이고, 위임 검사는 이 값으로 합니다.</p></div>
+<div class="card"><h2>후발 참여(조건 확정됨)</h2><table><tr><th>상품</th><th class="num">확정 단가</th><th class="num">남은 수량</th><th>기한</th><th>참여</th></tr>
+{% for p in late %}<tr><td>{{ p.sku_name }}</td><td class="num">{{ p.unit_price|won }}</td><td class="num">{{ num(p.remaining_quantity) }}</td><td>{{ p.late_join_until|dt }}</td>
+<td><form method="post" action="/app/pools/{{ p.id }}/join" class="inline">{{ m.csrf_field() }}<input type="hidden" name="late" value="yes"><input type="number" name="quantity" min="1" value="10" aria-label="수량"><button class="btn small">같은 값에 참여</button></form></td></tr>
+{% else %}<tr><td colspan="5" class="empty">지금은 없습니다.</td></tr>{% endfor %}</table>
+<p class="sub">후발 참여 고지: 먼저 참여한 구매자와 같은 가격으로 참여합니다. 늦게 들어온 물량으로 공급 단가가 내려가면 그 차이는 플랫폼의 수익이 됩니다.</p></div>
+{% endblock %}

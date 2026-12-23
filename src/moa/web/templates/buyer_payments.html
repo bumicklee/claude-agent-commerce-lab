@@ -1,0 +1,9 @@
+{% extends "shell.html" %}
+{% block title %}결제 내역{% endblock %}
+{% block main %}
+<h1>결제 내역</h1>
+<div class="card"><table><tr><th>결제한 때</th><th>주문</th><th>경로</th><th class="num">금액</th><th class="num">환불</th><th>상태</th><th></th></tr>
+{% for p in payments %}<tr><td>{{ (p.paid_at or p.created_at)|dt }}</td><td>{{ p.order_name }}<br><span class="sub mono">{{ p.payment_id }}</span></td><td>{{ p.path|label }}</td><td class="num">{{ p.amount|won }}</td><td class="num">{{ p.cancelled_amount|won if p.cancelled_amount else '-' }}</td><td>{{ m.badge(p.status) }}</td>
+<td>{% if p.status in ['PAID', 'PARTIAL_CANCELLED', 'CANCELLED'] %}<a class="btn small ghost" href="/app/payments/{{ p.payment_id }}/receipt">영수증</a>{% endif %}</td></tr>
+{% else %}<tr><td colspan="7" class="empty">결제 내역이 없습니다.</td></tr>{% endfor %}</table></div>
+{% endblock %}

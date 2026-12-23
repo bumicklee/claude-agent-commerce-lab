@@ -1,0 +1,14 @@
+{% extends "admin.html" %}
+{% block title %}정산{% endblock %}
+{% block main %}
+<h1>정산</h1><p class="sub">승인은 「지급해도 된다」는 결정이고, 실제 송금은 서비스 밖에서 합니다. 송금한 뒤 송금 번호를 기록합니다.</p>
+<div class="card"><h2>정산할 공동구매</h2><table><tr><th>상품</th><th>공급자</th><th class="num">정산 가능</th><th class="num">수령 대기</th><th class="num">보류</th><th></th></tr>
+{% for r in rows %}<tr><td><a href="/admin/pools/{{ r.id }}">{{ r.sku_name }}</a></td><td>{{ r.seller_name }}</td><td class="num">{{ r.releasable }}</td><td class="num">{{ r.pending }}</td><td class="num">{{ r.held }}</td>
+<td>{% if r.releasable %}<form method="post" action="/admin/pools/{{ r.id }}/settlement-approve" class="inline">{{ m.csrf_field() }}<button class="btn small">정산 승인</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="6" class="empty">정산할 것이 없습니다.</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>지급</h2><table><tr><th>승인한 때</th><th>공급자</th><th>상품</th><th class="num">금액</th><th>상태</th><th></th></tr>
+{% for p in payouts %}<tr><td>{{ p.approved_at|dt }}</td><td>{{ p.seller_name }}</td><td>{{ p.sku_name }}</td><td class="num">{{ p.amount|won }}</td><td>{{ m.badge(p.status) }} <span class="sub mono">{{ p.transfer_ref }}</span></td>
+<td>{% if p.status == 'APPROVED' %}<form method="post" action="/admin/payouts/{{ p.id }}/paid" class="inline">{{ m.csrf_field() }}<input type="text" name="transfer_ref" placeholder="송금 번호" required maxlength="60"><button class="btn small">송금 기록</button></form>
+<form method="post" action="/admin/payouts/{{ p.id }}/stop" class="inline">{{ m.csrf_field() }}<input type="text" name="reason" placeholder="멈추는 이유" required maxlength="200"><button class="btn small danger">멈추기</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="6" class="empty">지급 기록이 없습니다.</td></tr>{% endfor %}</table></div>
+{% endblock %}

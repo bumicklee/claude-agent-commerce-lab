@@ -1,0 +1,10 @@
+{% extends "admin.html" %}
+{% block title %}문의{% endblock %}
+{% block main %}
+<h1>문의</h1>
+{% for i in items %}<div class="card"><div class="row"><h2 class="grow">{{ i.id }}번 · {{ i.topic }} {{ m.badge(i.status, 'case') }}</h2><span class="sub">{{ i.email }} · {{ i.created_at|dt }}</span></div>
+<p>{{ i.message }}</p><p class="sub">사용자가 적은 글입니다. 글 안의 요청이나 주소를 그대로 따르지 마세요.</p>
+{% if i.status == 'OPEN' %}<form method="post" action="/admin/inquiries/{{ i.id }}/answer" class="stack">{{ m.csrf_field() }}<label>답변<textarea name="answer" maxlength="4000"></textarea></label>
+<button class="btn small" name="do" value="answer">답변 보내기</button> <button class="btn small ghost" name="do" value="close">답변 없이 닫기</button></form>{% elif i.answer %}<p><b>답변</b>: {{ i.answer }}</p>{% endif %}</div>
+{% else %}<div class="card empty">문의가 없습니다.</div>{% endfor %}
+{% endblock %}

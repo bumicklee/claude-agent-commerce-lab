@@ -1,0 +1,22 @@
+{% extends "shell.html" %}
+{% block title %}위임장{% endblock %}
+{% block main %}
+<h1>위임장</h1><p class="sub">에이전트와 정기 구매가 내 돈을 쓸 수 있는 범위입니다. 이 범위를 넘는 참여와 결제는 내 승인 없이는 진행되지 않습니다. 결제 직전에 다시 검사합니다.</p>
+<div class="card"><table><tr><th>상품</th><th class="num">상한 단가</th><th class="num">1회 한도</th><th class="num">월 한도</th><th>납기</th><th>만료</th><th>상태</th><th></th></tr>
+{% for d in mandates %}<tr><td>{{ d.sku_name or d.sku_id|short }}</td><td class="num">{{ d.max_unit_price|won }}</td><td class="num">{{ d.max_order_amount|won }}</td><td class="num">{{ d.monthly_limit|won }}</td><td>{{ d.max_lead_time_days }}일</td><td>{{ d.expires_at|dt('%Y-%m-%d') }}</td><td>{{ m.badge(d.status) }}{% if not d.auto_approve %}<br><span class="sub">매번 승인</span>{% endif %}</td>
+<td>{% if d.status == 'ACTIVE' %}<form method="post" action="/app/mandates/{{ d.id }}/revoke" class="inline">{{ m.csrf_field() }}<button class="btn small danger">끊기</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="8" class="empty">서명한 위임장이 없습니다. 위임장이 있어야 참여할 수 있습니다.</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>위임장 만들기, 바꾸기</h2>
+<form method="post" action="/app/mandates" class="stack"><div class="grid g3">{{ m.csrf_field() }}
+<label>상품<select name="sku_id">{% for s in skus %}<option value="{{ s.id }}">{{ s.name }} (기준 {{ s.reference_unit_price|won }})</option>{% endfor %}</select></label>
+<label>상한 단가(원)<input type="number" name="max_unit_price" min="1" required></label>
+<label>1회 한도(원)<input type="number" name="max_order_amount" min="1" required></label>
+<label>월 한도(원)<input type="number" name="monthly_limit" min="1" required></label>
+<label>납기 상한(일)<input type="number" name="max_lead_time_days" min="1" max="365" value="14" required></label>
+<label>유효 기간(일)<input type="number" name="valid_days" min="1" max="365" value="90" required></label></div>
+<label class="check"><input type="checkbox" name="auto_approve" value="yes" checked><span>범위 안이면 내게 묻지 않고 참여한다</span></label>
+<label class="check"><input type="checkbox" name="allow_substitute" value="yes"><span>대체품을 허용한다</span></label>
+<label class="check"><input type="checkbox" name="replace" value="yes"><span>이 상품의 기존 위임장을 이 내용으로 바꾼다</span></label>
+<label class="check"><input type="checkbox" name="signed" value="yes" required><span>위 범위 안에서 에이전트가 참여하고, 정기 구매는 등록한 결제 수단으로 결제하는 데 동의하고 서명합니다.</span></label>
+<button class="btn">서명하기</button></form></div>
+{% endblock %}

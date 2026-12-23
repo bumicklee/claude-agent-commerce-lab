@@ -1,0 +1,11 @@
+{% extends "shell.html" %}
+{% block title %}내 참여{% endblock %}
+{% block main %}
+<h1>내 참여</h1>
+<div class="card"><table><tr><th>상품</th><th class="num">수량</th><th class="num">단가</th><th>참여 상태</th><th>공동구매</th><th>경로</th><th>할 일</th></tr>
+{% for p in parts %}<tr><td><a href="/app/participations/{{ p.id }}">{{ p.sku_name }}</a><br><span class="sub">{{ p.created_at|dt }}</span></td><td class="num">{{ num(p.quantity) }}</td><td class="num">{{ (p.buyer_unit_price or p.committed_unit_price)|won }}</td><td>{{ m.badge(p.status) }}</td><td>{{ m.badge(p.pool_status) }}</td><td>{{ p.joined_via|label }}</td>
+<td>{% if p.approval_id %}<a class="btn small" href="/app/approvals">승인하기</a>
+{% elif p.status == 'CONFIRMED' and p.pool_status == 'LOCKED' and p.pay_status in [none, 'READY', 'FAILED'] and p.joined_via != 'REORDER' %}<a class="btn small" href="/app/pay/{{ p.id }}">결제하기</a>
+{% elif p.status == 'PAID' and p.shipped_at %}<a class="btn small ghost" href="/app/participations/{{ p.id }}">수령 확인</a>{% else %}<span class="sub">-</span>{% endif %}</td></tr>
+{% else %}<tr><td colspan="7" class="empty">아직 참여가 없습니다. <a href="/app/pools">공동구매 찾기</a></td></tr>{% endfor %}</table></div>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}비밀번호 다시 설정하기{% endblock %}
+{% block main %}<div class="wrap section"><div class="card narrow"><h1>비밀번호 다시 설정하기</h1>
+{% if sent %}<div class="flash ok">가입한 주소라면 재설정 메일을 보냈습니다. 30분 안에 메일의 주소를 열어 주세요.</div>{% endif %}
+<form method="post" action="/reset" class="stack">{{ m.csrf_field() }}<label>가입한 이메일<input type="email" name="email" required autocomplete="email"></label><button class="btn">재설정 메일 받기</button></form>
+</div></div>{% endblock %}

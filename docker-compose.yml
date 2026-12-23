@@ -1,0 +1,20 @@
+# 로컬 실습용 PostgreSQL. 127.0.0.1에서만 접속할 수 있고 비밀번호가 없습니다(trust).
+# 운영에는 쓰지 않습니다. 끝나면 `make db-down`으로 컨테이너와 볼륨을 지웁니다.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: moa
+      POSTGRES_DB: moa
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "127.0.0.1:54329:5432"
+    volumes:
+      - moa-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U moa -d moa"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+volumes:
+  moa-db:

@@ -1,0 +1,13 @@
+{% extends "shell.html" %}
+{% block title %}영수증{% endblock %}
+{% block main %}
+<p class="noprint"><a href="/app/payments">결제 내역</a> /</p>
+<div class="card receipt"><h1>영수증</h1><p class="sub">거래 확인용입니다. 세금계산서가 아닙니다.</p>
+<dl class="kv"><dt>받는 곳</dt><dd>{{ pay.org_name }}{% if pay.biz_no %} ({{ pay.biz_no }}){% endif %}</dd><dt>결제 번호</dt><dd class="mono">{{ pay.payment_id }}</dd><dt>결제한 때</dt><dd>{{ pay.paid_at|dt }}</dd>
+<dt>상품</dt><dd>{{ pay.sku_name }}</dd><dt>수량</dt><dd>{{ num(pay.quantity) }}개</dd><dt>단가</dt><dd>{{ pay.buyer_unit_price|won }}</dd>
+<dt>결제 금액</dt><dd><b>{{ pay.amount|won }}</b></dd><dt>결제 방법</dt><dd>{{ pay.path|label }}</dd><dt>상태</dt><dd>{{ m.badge(pay.status) }}</dd></dl>
+{% if pay.refunds %}<h2>환불</h2><table><tr><th>때</th><th>사유</th><th class="num">금액</th><th>상태</th></tr>
+{% for r in pay.refunds %}<tr><td>{{ r.updated_at|dt }}</td><td>{{ r.reason }}</td><td class="num">{{ r.amount|won }}</td><td>{{ m.badge(r.status) }}</td></tr>{% endfor %}</table>
+<p>환불을 뺀 금액: <b>{{ (pay.amount - pay.cancelled_amount)|won }}</b></p>{% endif %}
+<p class="noprint sub">브라우저의 인쇄 기능으로 저장할 수 있습니다.</p></div>
+{% endblock %}

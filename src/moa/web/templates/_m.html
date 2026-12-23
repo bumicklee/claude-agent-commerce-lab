@@ -1,0 +1,49 @@
+{% macro csrf_field() %}<input type="hidden" name="csrf" value="{{ csrf }}">{% endmacro %}
+{% macro badge(value, kind='') %}<span class="badge {{ value|tone }}">{{ value|label(kind) }}</span>{% endmacro %}
+{% macro flash(msg, err, error='') %}
+{% if msg %}<div class="flash ok" role="status">{{ msg }}</div>{% endif %}
+{% if err or error %}<div class="flash bad" role="alert">{{ err or error }}</div>{% endif %}
+{% endmacro %}
+{% macro bar(bps, cls='') %}{% set step = ((bps or 0) // 500) * 5 %}<div class="bar {{ cls }}" role="img" aria-label="달성률 {{ bps|pct }}"><i class="w{{ 100 if step > 100 else step }}"></i></div>{% endmacro %}
+{% macro post(action, label, cls='btn small ghost') %}<form method="post" action="{{ action }}" class="inline">{{ csrf_field() }}{{ caller() if caller else '' }}<button class="{{ cls }}">{{ label }}</button></form>{% endmacro %}
+{% macro tiers(pool) %}
+{% set ns = namespace(on=-1) %}{% for t in pool.tiers %}{% if (pool.current_quantity or 0) >= t.min_quantity %}{% set ns.on = loop.index0 %}{% endif %}{% endfor %}
+<table><tr><th>모인 수량</th><th class="num">단가</th></tr>
+<tr{% if ns.on == -1 %} class="on"{% endif %}><td>기본{% if ns.on == -1 %} <span class="badge ok">지금</span>{% endif %}</td><td class="num">{{ pool.list_unit_price|won }}</td></tr>
+{% for t in pool.tiers %}<tr{% if ns.on == loop.index0 %} class="on"{% endif %}><td>{{ num(t.min_quantity) }}개 이상{% if ns.on == loop.index0 %} <span class="badge ok">지금</span>{% endif %}</td><td class="num">{{ t.unit_price|won }}</td></tr>{% endfor %}
+</table>
+{% endmacro %}
+{# 아이콘. 선 그림 24×24, 색은 글자색을 따른다. 이름은 docs/design-system.md의 표와 같다. #}
+{% set ICONS = {
+ 'logo': '<path d="M4 17V8l4 4 4-4 4 4 4-4v9"/>',
+ 'home': '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ 'search': '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+ 'box': '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/>',
+ 'check': '<path d="M20 6 9 17l-5-5"/>',
+ 'inbox': '<path d="M3 13h5l1.5 3h5l1.5-3h5"/><path d="M5 5h14l2 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/>',
+ 'file': '<path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h4"/>',
+ 'target': '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+ 'repeat': '<path d="m17 2 4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
+ 'card': '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+ 'key': '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3"/>',
+ 'bell': '<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+ 'tag': '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/>',
+ 'truck': '<path d="M2 6h11v10H2z"/><path d="M13 9h5l3 3v4h-8"/><circle cx="6" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
+ 'wallet': '<path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1"/>',
+ 'chart': '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ 'scale': '<path d="M12 3v18M7 21h10M5 7h14"/><path d="m5 7-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/>',
+ 'alert': '<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.5"/>',
+ 'users': '<circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0"/><path d="M16 5a3.5 3.5 0 0 1 0 7M22 20a7 7 0 0 0-4-6"/>',
+ 'list': '<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+ 'mail': '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+ 'clock': '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ 'shield': '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+ 'bot': '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13v2M15 13v2"/><circle cx="12" cy="3" r="1"/>',
+ 'power': '<path d="M12 3v9"/><path d="M6.5 6.5a8 8 0 1 0 11 0"/>',
+ 'arrow': '<path d="M5 12h14M13 6l6 6-6 6"/>',
+ 'lock': '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+ 'layers': '<path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/>',
+ 'hand': '<path d="M3 12h4l3-3h4l3 3h4"/><path d="m7 12 4 4a2 2 0 0 0 3 0l3-4"/>'
+} %}
+{% macro icon(name, cls='') %}<svg class="ico {{ cls }}" viewBox="0 0 24 24" aria-hidden="true">{{ ICONS[name]|safe }}</svg>{% endmacro %}
+{% macro logo(href='/', text='moa') %}<a class="logo" href="{{ href }}"><span class="mark">{{ icon('logo') }}</span>{{ text }}</a>{% endmacro %}

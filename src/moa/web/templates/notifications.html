@@ -1,0 +1,9 @@
+{% extends "shell.html" %}
+{% block title %}알림{% endblock %}
+{% block main %}
+<div class="row"><h1 class="grow">알림</h1>{% if items %}<form method="post" action="/app/notifications/read" class="inline">{{ m.csrf_field() }}<button class="btn small ghost">모두 읽음</button></form>{% endif %}</div>
+{% if not available %}<div class="card empty">알림 기능은 v9에서 생깁니다.</div>{% else %}
+<div class="card"><table><tr><th>때</th><th>종류</th><th>내용</th></tr>
+{% for n in items %}<tr><td>{{ n.created_at|dt }}</td><td>{{ m.badge(n.severity) }}</td><td>{% if n.link %}<a href="{{ n.link }}"><b>{{ n.title }}</b></a>{% else %}<b>{{ n.title }}</b>{% endif %}{% if not n.read_at %} <span class="badge ok">새 알림</span>{% endif %}<br><span class="sub">{{ n.body }}</span></td></tr>
+{% else %}<tr><td colspan="3" class="empty">알림이 없습니다.</td></tr>{% endfor %}</table></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,43 @@
+[project]
+name = "moa"
+version = "0.9.0"
+description = "에이전트 공동구매 플랫폼 moa(학습용 참고 구현). 실제 결제, 실제 송금, 실제 메일은 없습니다."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn>=0.30",
+  "psycopg[binary,pool]>=3.2",
+  "sqlalchemy>=2.0",
+  "alembic>=1.13",
+  "cryptography>=43",
+  "httpx>=0.27",
+  "mcp>=2.4,<3",
+  "portone-server-sdk>=0.21,<0.22",
+  "jinja2>=3.1",
+]
+
+[project.optional-dependencies]
+claude = ["anthropic>=2"]
+
+[project.scripts]
+moa = "moa.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/moa"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+  "pg: PostgreSQL이 있어야 도는 테스트",
+  "race: 여러 연결로 경쟁 조건을 만드는 테스트",
+]

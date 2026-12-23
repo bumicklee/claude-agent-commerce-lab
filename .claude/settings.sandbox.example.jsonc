@@ -1,0 +1,30 @@
+// 샌드박스 설정 예시(2부 2-5). 기본 설정(settings.json)에는 넣지 않았습니다.
+//
+// 확인한 것과 확인하지 못한 것
+// - 이 파일은 작성만 했습니다. 클로드 코드 안에서 켜 보고 확인한 설정이 아닙니다.
+// - 로컬 DB 접속: `make test`와 `make demo`는 127.0.0.1:54329의 PostgreSQL과
+//   127.0.0.1의 가짜 포트원 서버(임의 포트를 열고 접속)에 붙습니다. 샌드박스를 켠 상태에서
+//   이 접속이 되는지는 이 저장소에서 확인하지 못했습니다. 켠 뒤에 `make test-v1`부터 돌려 보세요.
+// - 설정의 이름과 뜻은 클로드 코드의 버전에 따라 바뀝니다. 쓰기 전에 공식 문서의 「Sandboxing」과
+//   `/sandbox` 명령의 안내를 먼저 확인하세요.
+//
+// 쓰는 방법: 아래의 "sandbox" 묶음을 `.claude/settings.local.json`에 옮겨 적습니다(주석은 빼고).
+// settings.local.json은 내 PC에만 두는 파일입니다. 팀 전체에 켜려면 먼저 모두의 환경에서 테스트가 도는지 확인합니다.
+{
+  "sandbox": {
+    "enabled": true,
+    // 샌드박스 안에서 도는 Bash 명령은 묻지 않고 실행한다. 권한 규칙의 deny는 그대로 적용된다.
+    "autoAllowBashIfSandboxed": true,
+    // 샌드박스 밖에서 다시 실행해 달라는 요청을 받지 않는다. 막히면 사람이 직접 실행한다.
+    "allowUnsandboxedCommands": false,
+    // 샌드박스 안에서 돌지 못하는 명령. Docker는 자체 소켓을 쓰므로 뺀다.
+    "excludedCommands": ["docker", "docker compose"],
+    "network": {
+      // 바깥으로 나가도 되는 곳. 의존성 설치에 필요한 곳만 적는다.
+      // 실제 결제사(api.portone.io)와 모델 API는 일부러 넣지 않았다.
+      "allowedDomains": ["pypi.org", "files.pythonhosted.org"],
+      // 테스트가 127.0.0.1에 가짜 포트원 서버를 띄운다. 로컬 포트를 여는 것을 허용한다.
+      "allowLocalBinding": true
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{% import "_m.html" as m with context %}
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{% block title %}운영{% endblock %} | moa 운영</title>
+<link rel="stylesheet" href="/static/site.css">
+</head>
+<body>
+<div class="shell admin">
+<aside class="side">
+{{ m.logo('/admin', 'moa 운영') }}
+<div class="org">{{ me.email }}</div>
+{% macro item(href, text, ico) %}<a class="item {{ 'on' if path == href or (href != '/admin' and path.startswith(href)) }}" href="{{ href }}">{{ m.icon(ico) }}{{ text }}</a>{% endmacro %}
+<nav aria-label="운영 메뉴">
+{{ item('/admin', '대시보드', 'chart') }}
+<div class="group">거래</div>
+{{ item('/admin/pools', '공동구매', 'layers') }}{{ item('/admin/review', '검토 대기함', 'inbox') }}{{ item('/admin/disputes', '분쟁', 'alert') }}
+<div class="group">돈</div>
+{{ item('/admin/settlements', '정산', 'wallet') }}{{ item('/admin/recon', '대사', 'scale') }}{{ item('/admin/safety', '긴급 정지', 'power') }}
+<div class="group">기록과 운영</div>
+{{ item('/admin/orgs', '조직과 사용자', 'users') }}{{ item('/admin/audit', '감사 기록', 'list') }}{{ item('/admin/inquiries', '문의', 'mail') }}{{ item('/admin/outbox', '발송함', 'mail') }}{{ item('/admin/jobs', '주기 작업과 알림', 'clock') }}
+</nav>
+<div class="gap"></div>
+<form method="post" action="/admin/logout">{{ m.csrf_field() }}<button class="btn small ghost">로그아웃</button></form>
+</aside>
+<main class="main">
+{{ m.flash(msg, err, error) }}
+{% block main %}{% endblock %}
+</main>
+</div>
+</body>
+</html>

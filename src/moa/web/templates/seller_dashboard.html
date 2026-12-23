@@ -1,0 +1,13 @@
+{% extends "shell.html" %}
+{% block title %}한눈에 보기{% endblock %}
+{% block main %}
+<h1>한눈에 보기</h1>
+<div class="grid g3">
+<div class="card stat"><b>{{ rfqs|length }}</b><span>답을 기다리는 견적 요청</span>{% if rfqs %}<p><a class="btn small" href="/app/seller/rfqs">견적 요청함 열기</a></p>{% endif %}</div>
+<div class="card stat"><b>{{ orders|selectattr('status', 'equalto', 'ORDERED')|list|length }}</b><span>출고할 발주</span></div>
+<div class="card stat"><b>{{ products|length }}</b><span>등록한 단가표</span>{% if not products %}<p><a class="btn small" href="/app/seller/products">단가표 등록</a></p>{% endif %}</div>
+</div>
+<div class="card"><div class="row"><h2 class="grow">발주</h2><a href="/app/seller/orders">모두 보기</a></div><table><tr><th>상품</th><th class="num">수량</th><th class="num">공급 단가</th><th>상태</th></tr>
+{% for o in orders[:5] %}<tr><td>{{ o.sku_name }}</td><td class="num">{{ num(o.current_quantity) }}</td><td class="num">{{ o.seller_unit_price|won }}</td><td>{{ m.badge(o.status) }}</td></tr>{% else %}<tr><td colspan="4" class="empty">확정된 공동구매가 없습니다.</td></tr>{% endfor %}</table></div>
+{% include "_notes.html" %}
+{% endblock %}

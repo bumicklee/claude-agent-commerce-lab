@@ -1,0 +1,29 @@
+# block_danger.py가 읽는 규칙 표.
+# 이 파일을 못 읽으면 훅은 모든 호출을 막는다(모르면 막는다).
+
+# 폴더 전체 삭제(rm -r)를 허용하는 폴더. 저장소 기준 경로.
+safe_delete_dirs = ["out"]
+
+# 에이전트가 Write/Edit로 고치면 안 되는 경로. 저장소 기준 경로의 앞부분.
+# 테스트를 먼저 쓰는 단계에서는 사람이 "tests/" 줄을 잠시 빼고, 구현 단계에서 다시 넣는다.
+protected_paths = ["tests/", ".claude/", ".env"]
+
+[[pattern]]
+name = "force-push"
+regex = '\bgit\s+push\b.*\s(--force|--force-with-lease|-f\b|\+\S)'
+reason = "강제 push는 남의 커밋을 지울 수 있습니다. 새 커밋으로 고치거나 사람에게 맡기세요."
+
+[[pattern]]
+name = "real-payment-provider"
+regex = 'api\.portone\.io|PAYMENT_PROVIDER=portone|portone-check|portone_check'
+reason = "실제 결제사에 연결하는 명령입니다. 에이전트는 가짜 결제사(PAYMENT_PROVIDER=fake)로만 일합니다. 연결 점검은 사람이 직접 실행합니다."
+
+[[pattern]]
+name = "drop-data"
+regex = '(?i)\b(drop\s+(database|schema|table)|truncate\s+table)\b|devdb\.py\s+down|make\s+db-down'
+reason = "DB를 지우는 명령입니다. 테스트 DB(moa_test)는 테스트가 스스로 비웁니다. 실습용 DB를 지우는 일은 사람에게 맡기세요."
+
+[[pattern]]
+name = "ledger-rewrite"
+regex = '(?i)\b(update|delete\s+from)\s+(ledger_entries|audit_log|negotiation_offers|offer_verdicts)\b'
+reason = "추가만 되는 기록(원장, 감사 기록, 제안 기록)을 고치거나 지우는 명령입니다. 바로잡을 때는 새 줄을 추가합니다."

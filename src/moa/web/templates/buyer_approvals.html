@@ -1,0 +1,12 @@
+{% extends "shell.html" %}
+{% block title %}승인 대기함{% endblock %}
+{% block main %}
+<div class="row"><h1 class="grow">승인 대기함</h1><a href="/app/approvals?show={{ 'PENDING' if show == 'ALL' else 'ALL' }}">{{ '대기 중만 보기' if show == 'ALL' else '지난 요청도 보기' }}</a></div>
+<p class="sub">위임 범위를 넘은 참여입니다. 승인은 사람만 할 수 있고, 에이전트에게는 승인 도구가 없습니다. 조건이 바뀌면 요청이 새로 옵니다.</p>
+{% for a in items %}<div class="card"><div class="row"><h2 class="grow">{{ a.stage|label }} 단계 {{ m.badge(a.status) }}</h2><span class="sub">기한 {{ a.expires_at|dt }}</span></div>
+<dl class="kv"><dt>수량</dt><dd>{{ num(a.terms.quantity) }}개</dd><dt>단가</dt><dd>{{ a.terms.unit_price|won }}</dd><dt>금액</dt><dd><b>{{ a.terms.amount|won }}</b></dd><dt>납기</dt><dd>{{ a.terms.lead_time_days }}일</dd>
+<dt>범위를 넘은 이유</dt><dd>{% for r in a.reasons %}<span class="badge warn">{{ r }}</span> {% endfor %}</dd><dt>요청한 쪽</dt><dd>{{ a.requested_by_kind|upper|label }}</dd></dl>
+{% if a.status == 'PENDING' %}<form method="post" action="/app/approvals/{{ a.id }}/decide" class="inline">{{ m.csrf_field() }}<input type="text" name="note" placeholder="메모(선택)" maxlength="200">
+<button class="btn" name="decision" value="approve">이 조건으로 승인</button><button class="btn danger" name="decision" value="reject">거부</button></form>{% elif a.note %}<p class="sub">{{ a.note }}</p>{% endif %}
+</div>{% else %}<div class="card empty">기다리는 요청이 없습니다.</div>{% endfor %}
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "admin.html" %}
+{% block title %}검토 대기함{% endblock %}
+{% block main %}
+<div class="row"><h1 class="grow">검토 대기함</h1><a href="/admin/review?show={{ 'OPEN' if show == 'ALL' else 'ALL' }}">{{ '열린 것만' if show == 'ALL' else '처리한 것도 보기' }}</a>
+<form method="post" action="/admin/review/scan" class="inline">{{ m.csrf_field() }}<button class="btn small ghost">담합 신호 다시 살피기</button></form></div>
+<p class="sub">규칙이 막은 제안과 사람이 봐야 하는 신호입니다. 하한가 아래 같은 강한 차단은 운영자도 풀 수 없습니다. 처리할 때는 이유를 적어야 합니다.</p>
+<div class="card"><div class="grid g4"><div class="stat"><b>{{ metrics.offers_judged }}</b><span>판정한 제안</span></div><div class="stat"><b>{{ metrics.offers_blocked }}</b><span>막은 제안({{ metrics.block_rate_bps|pct }})</span></div><div class="stat"><b>{{ metrics.human_releases }}</b><span>사람이 풀어 준 것</span></div></div></div>
+{% set actions = {'OFFER_BLOCKED': [('RELEASE', '풀어 주기'), ('UPHOLD', '차단 유지')], 'SUBSTITUTE_OFFER': [('DISMISS', '확인함')], 'OUTSIDE_TEXT': [('DISMISS', '문제 없음'), ('CONFIRM', '지시 시도로 확인')], 'COLLUSION_SIGNAL': [('DISMISS', '문제 없음'), ('CONFIRM', '신호 확인(확정 멈춤 유지)')]} %}
+{% for i in items %}<div class="card"><div class="row"><h2 class="grow">{{ i.kind|label }} {{ m.badge(i.status, 'review') }}</h2><span class="sub">{{ i.created_at|dt }}{% if i.pool_id %} · <a href="/admin/pools/{{ i.pool_id }}">공동구매 {{ i.pool_id|short }}</a>{% endif %}</span></div>
+<p>{% for r in i.reason_codes %}<span class="badge warn">{{ r }}</span> {% endfor %}</p><p class="mono sub">{{ i.detail }}</p>
+{% if i.status == 'OPEN' %}<form method="post" action="/admin/review/{{ i.id }}/decide" class="inline">{{ m.csrf_field() }}<input type="text" name="note" placeholder="이유(꼭 적기)" required maxlength="300">
+{% for a, t in actions[i.kind] %}<button class="btn small {{ 'ghost' if not loop.first }}" name="action" value="{{ a }}">{{ t }}</button>{% endfor %}</form>{% else %}<p class="sub">{{ i.note }}</p>{% endif %}</div>
+{% else %}<div class="card empty">검토할 것이 없습니다.</div>{% endfor %}
+{% endblock %}

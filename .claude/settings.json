@@ -1,0 +1,95 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(uv run pytest *)",
+      "Bash(make test*)",
+      "Bash(make demo*)",
+      "Bash(make doctor)",
+      "Bash(git status)",
+      "Bash(git diff *)",
+      "Bash(git log *)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Bash(git commit *)",
+      "Bash(uv add *)",
+      "Bash(make seed*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./secrets/**)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Bash(make portone-check*)",
+      "Bash(make db-down*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.venv/bin/python",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/log_tool.py"
+            ],
+            "onFailure": "continue"
+          },
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.venv/bin/python",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/secret_guard.py"
+            ],
+            "onFailure": "block"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.venv/bin/python",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/block_danger.py"
+            ],
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.venv/bin/python",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/verify.py"
+            ],
+            "onFailure": "continue"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.venv/bin/python",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/verify.py",
+              "--stop"
+            ],
+            "onFailure": "continue"
+          }
+        ]
+      }
+    ]
+  }
+}

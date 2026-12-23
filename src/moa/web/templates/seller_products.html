@@ -1,0 +1,18 @@
+{% extends "shell.html" %}
+{% block title %}단가표{% endblock %}
+{% block main %}
+<h1>단가표</h1><p class="sub">수량에 따른 공급 단가와 하한가입니다. 하한가는 운영자와 다른 공급자, 구매자에게 보이지 않고, 하한가 아래의 제안은 규칙이 막습니다.</p>
+<div class="card"><table><tr><th>상품</th><th class="num">기본 단가</th><th>가격 단계</th><th class="num">하한가</th><th class="num">재고 한도</th><th>납기</th><th>답하는 방법</th></tr>
+{% for p in products %}<tr><td>{{ p.sku_name or p.sku_id|short }}</td><td class="num">{{ p.list_unit_price|won }}</td><td>{% for t in p.tiers %}{{ num(t.min_quantity) }}개 이상 {{ t.unit_price|won }}<br>{% endfor %}</td><td class="num">{{ p.floor_unit_price|won }}</td><td class="num">{{ num(p.stock_cap) }}</td><td>{{ p.lead_time_days }}일</td><td>{{ p.reply_mode|label }}</td></tr>
+{% else %}<tr><td colspan="7" class="empty">등록한 단가표가 없습니다.</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>단가표 등록, 고치기</h2><form method="post" action="/app/seller/products" class="stack"><div class="grid g3">{{ m.csrf_field() }}
+<label>상품<select name="sku_id">{% for s in skus %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select></label>
+<label>기본 단가(원)<input type="number" name="list_unit_price" min="1" required></label>
+<label>하한가(원)<input type="number" name="floor_unit_price" min="1" required></label>
+<label>재고 한도(개)<input type="number" name="stock_cap" min="1" required></label>
+<label>납기(일)<input type="number" name="lead_time_days" min="0" value="5" required></label>
+<label>답하는 방법<select name="reply_mode"><option value="RULE">규칙(단가표대로 자동)</option><option value="MODEL">모델(에이전트가 답함)</option><option value="MANUAL">직접 답변</option></select></label></div>
+<label>가격 단계<input type="text" name="tiers" placeholder="50:24800, 100:24000"><small>「수량:단가」를 쉼표로 이어 적습니다</small></label>
+<label>메모(선택)<input type="text" name="notes" maxlength="300"><small>구매자 쪽 에이전트에게는 바깥 글로 표시되어 전달됩니다</small></label>
+<button class="btn">저장</button></form></div>
+{% endblock %}

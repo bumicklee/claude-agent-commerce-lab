@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}메일을 확인해 주세요{% endblock %}
+{% block main %}<div class="wrap section"><div class="card narrow"><h1>메일을 확인해 주세요</h1>
+<p>적어 주신 주소로 확인 메일을 보냈습니다. 메일의 주소를 열면 가입이 끝납니다(24시간 동안 쓸 수 있습니다).</p>
+{% if env_name != 'production' %}<p class="flash note">실습 환경에서는 메일을 실제로 보내지 않습니다. 운영자 화면의 「발송함」이나 <code>make outbox</code>에서 확인 주소를 볼 수 있습니다.</p>{% endif %}
+<form method="post" action="/signup/resend" class="stack">{{ m.csrf_field() }}<label>메일을 못 받았다면 주소를 다시 적어 주세요<input type="email" name="email" required></label><button class="btn ghost">확인 메일 다시 받기</button></form>
+</div></div>{% endblock %}

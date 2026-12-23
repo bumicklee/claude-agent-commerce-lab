@@ -1,0 +1,21 @@
+{% extends "shell.html" %}
+{% block title %}결제{% endblock %}
+{% block head %}{% if not fake %}<script src="{{ prepared.config.browser_sdk_url }}"></script>{% endif %}{% endblock %}
+{% block main %}
+<p><a href="/app/participations/{{ p.id }}">참여 상세</a> /</p>
+<h1>결제</h1>
+<div class="card receipt"><h2>주문 내용</h2><dl class="kv">
+<dt>상품</dt><dd>{{ prepared.order_name }}</dd><dt>수량</dt><dd>{{ num(p.quantity) }}개</dd><dt>확정 단가</dt><dd>{{ p.buyer_unit_price|won }}</dd>
+<dt>결제 금액</dt><dd><b>{{ prepared.amount|won }}</b></dd><dt>결제 번호</dt><dd class="mono">{{ prepared.payment_id }}</dd></dl>
+<p class="sub">금액은 서버가 확정 조건으로 계산한 값입니다. 결제가 끝나면 서버가 결제사에 다시 물어 금액과 상태를 확인한 뒤에만 「결제 완료」로 바꿉니다.</p>
+{% if fake %}
+<p><a class="btn" id="mock-pay" href="{{ mock_url }}" rel="noreferrer">모의 결제창 열기({{ prepared.amount|won }})</a></p>
+<div class="flash note">실습 환경의 모의 결제창으로 이동합니다(127.0.0.1). 실제 결제는 일어나지 않습니다.</div>
+{% else %}
+<p><button class="btn" id="portone-pay" type="button">{{ prepared.amount|won }} 결제하기</button></p>
+<p class="sub" id="portone-note">카드 정보는 결제대행사의 결제창에 직접 입력합니다. 서비스는 카드 번호를 받지 않습니다.</p>
+<script type="application/json" id="portone-request" data-return="{{ return_url }}">{{ prepared.request|tojson }}</script>
+<script src="/static/checkout.js"></script>
+{% endif %}
+<p><a href="/app/participations/{{ p.id }}">결제하지 않고 돌아가기</a></p></div>
+{% endblock %}
