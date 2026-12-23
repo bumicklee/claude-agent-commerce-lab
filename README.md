@@ -10,6 +10,11 @@
 
 ## 5분 시작
 
+```bash
+git clone https://github.com/bumicklee/claude-agent-commerce-lab.git
+cd claude-agent-commerce-lab
+```
+
 필요한 것: 파이썬 3.12 이상, [uv](https://docs.astral.sh/uv/), Docker 또는 이 PC에 설치된 PostgreSQL.
 
 ```bash
@@ -90,6 +95,9 @@ docs/                 구조, 데이터 모델, 위협 모델, 결제, 운영, �
 - **법과 세무를 판단하지 않습니다.** 통신판매중개, 전자금융, 약관, 세금계산서는 전문가의 확인이 필요합니다. 이 저장소의 문서는 법률 자문이 아닙니다.
 
 ## 문서
+
+- `docs/design-system.md`: 화면의 디자인 규칙(토큰, 부품, 화면 틀). 견본은 `make run` 뒤 `/static/styleguide.html`
+- `examples/part1-planning/`: 1부 클로드 실습에서 아이디어 한 줄로 시작해 만든 기획 문서 4개
 
 | 문서 | 내용 |
 |---|---|
