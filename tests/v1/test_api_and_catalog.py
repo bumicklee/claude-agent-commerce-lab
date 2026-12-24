@@ -1,4 +1,4 @@
-"""v1: HTTP API의 조직 경계와 상품 표준화. 수용 기준은 specs/v1-코어-거래.md."""
+"""v1: HTTP API의 조직 경계와 상품 표준화. 수용 기준은 specs/v1-core.md."""
 
 from datetime import timedelta
 

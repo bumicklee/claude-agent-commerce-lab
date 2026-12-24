@@ -8,7 +8,7 @@
 | `hooks/log_tool.py` | 모든 도구 호출을 `out/tool-log.jsonl`에 1줄씩 기록 | 기록만 빠지고 일은 계속됨 |
 | `hooks/secret_guard.py` | 도구 입력에 키 모양이 있으면 막음 | 막음(모르면 막는다) |
 | `hooks/block_danger.py` + `hooks/rules/danger.toml` | 저장소 밖 삭제, 강제 push, 실제 결제사 연결, DB 삭제, 추가만 되는 기록의 수정, `tests/`와 `.claude/` 수정을 막음 | 막음(모르면 막는다) |
-| `hooks/verify.py` | 파일을 고친 뒤 빠른 테스트(v0)를 돌리고, 끝내기 전에 전체 테스트를 돌림 | 실패 내용이 에이전트에게 전달됨 |
+| `hooks/verify.py` | 파일을 고친 뒤 빠른 테스트(v0)를 돌리고, 끝내기 전에 뒤 버전부터 테스트를 돌림(바뀐 것이 없으면 건너뛰고, 300초를 넘기면 멈춤) | 실패 내용이 에이전트에게 전달됨. 시간 초과는 실패로 알리지 않음 |
 | `rules/tests.md`, `rules/money.md` | 테스트 파일, 돈을 다루는 파일을 열 때만 읽히는 규칙 | |
 | `skills/spec`, `skills/test-first`, `skills/ship-check` | 스펙 쓰기, 테스트 먼저, 커밋 전 점검 | |
 | `agents/reviewer.md`, `agents/researcher.md` | 읽기 전용 검토자와 조사자 | |

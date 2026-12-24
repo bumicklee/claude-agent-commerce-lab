@@ -173,6 +173,7 @@ docker run -d --env-file .env moa moa tick --loop 300           # 주기 작업
 | 54329 포트가 쓰이고 있다 | 다른 프로그램이 쓰는 중이다. 그 프로그램을 끄거나 `MOA_DATABASE_URL`, `MOA_TEST_DATABASE_URL`, `MOA_DEMO_DATABASE_URL`로 다른 주소를 준다 |
 | `uv sync`에서 인증서 오류 | 회사 네트워크의 인증서 때문일 수 있다. `UV_NATIVE_TLS=1 make install` |
 | 테스트가 모두 건너뛰어진다 | DB가 꺼져 있다. `make db-up` |
+| `make test`가 10분 넘게 걸린다 | 예전에 띄운 DB라서 빠른 설정이 빠져 있을 수 있다. `make db-up`은 실습용 DB를 디스크 확인을 기다리지 않는 설정(`fsync=off` 등)으로 띄운다. `make db-down` 뒤 `make db-up`으로 다시 띄운다(실습용 DB의 데이터는 지워진다). PC가 갑자기 꺼져 DB가 뜨지 않을 때도 같은 방법으로 다시 만든다 |
 | 테스트를 2개 창에서 동시에 돌렸더니 실패한다 | 같은 테스트 DB를 비우며 쓰기 때문이다. 1번에 1개만 돌린다 |
 | `make db-down` 뒤에도 Docker 이미지가 남았다 | `docker image ls postgres`로 확인하고 지운다. `make db-down`은 컨테이너, 볼륨, 이미지를 지우게 되어 있다 |
 

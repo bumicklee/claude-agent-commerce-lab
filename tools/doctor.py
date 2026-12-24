@@ -68,8 +68,8 @@ def main() -> int:
             devdb.ensure_database()
             heads = migrate.current_heads()
             with psycopg.connect(config.load().database_url, connect_timeout=3) as conn:
-                exists = conn.execute("SELECT to_regclass('alembic_version') IS NOT NULL").fetchone()[0]
-                current = conn.execute("SELECT version_num FROM alembic_version").fetchone() if exists else None
+                exists = conn.execute("SELECT to_regclass('moa_schema_version') IS NOT NULL").fetchone()[0]
+                current = conn.execute("SELECT version_num FROM moa_schema_version").fetchone() if exists else None
             if current and current[0] in heads:
                 ok("DB 스키마", f"최신({current[0]})")
             else:

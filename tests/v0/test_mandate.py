@@ -1,4 +1,4 @@
-"""v0: 위임 검사. 수용 기준 번호는 specs/v0-도메인-규칙.md를 따른다."""
+"""v0: 위임 검사. 수용 기준 번호는 specs/v0-rules.md를 따른다."""
 
 from datetime import datetime, timedelta, timezone
 

@@ -76,6 +76,21 @@
         ]
       }
     ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.venv/bin/python",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/verify.py",
+              "--start"
+            ],
+            "onFailure": "continue"
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [

@@ -21,7 +21,12 @@ STATE = ROOT / ".devdb"
 PORT = 54329
 URL = f"postgresql://moa@127.0.0.1:{PORT}/moa"
 ADMIN_URL = f"postgresql://moa@127.0.0.1:{PORT}/postgres"
-PG_DIRS = ["/opt/homebrew/bin", "/usr/local/bin", "/opt/homebrew/opt/postgresql@16/bin", "/opt/homebrew/opt/postgresql@14/bin", "/usr/lib/postgresql/16/bin", "/usr/lib/postgresql/15/bin", "/usr/lib/postgresql/14/bin"]
+PG_DIRS = ["/opt/homebrew/bin", "/usr/local/bin"]
+# 버전 번호가 폴더 이름에 들어가는 설치 위치. 설치된 것 가운데 가장 새 버전을 쓴다.
+PG_VERSIONED = ["/opt/homebrew/opt/postgresql@*/bin", "/usr/local/opt/postgresql@*/bin", "/usr/lib/postgresql/*/bin"]
+# 실습용 DB를 빠르게 하는 설정. 디스크에 썼는지 확인하며 기다리지 않는다. 테스트는 테이블을 계속 비우므로 차이가 크다.
+# PC가 갑자기 꺼지면 이 DB가 깨질 수 있다. 그때는 make db-down, make db-up으로 다시 만든다. 운영 DB에는 쓰지 않는다.
+FAST_OPTIONS = "-c fsync=off -c synchronous_commit=off -c full_page_writes=off"
 
 
 def reachable(url: str = ADMIN_URL) -> bool:
@@ -52,11 +57,21 @@ def find_pg(binary: str) -> str | None:
     found = shutil.which(binary)
     if found:
         return found
-    for folder in PG_DIRS:
+    for folder in PG_DIRS + versioned_dirs():
         candidate = Path(folder) / binary
         if candidate.exists():
             return str(candidate)
     return None
+
+
+def versioned_dirs() -> list[str]:
+    """버전별 설치 폴더를 새 버전부터. 14, 15, 16뿐 아니라 설치된 어떤 버전이든 찾는다."""
+    def major(folder: Path) -> int:
+        digits = "".join(ch for ch in folder.parent.name.split("@")[-1].split(".")[0] if ch.isdigit())
+        return int(digits or 0)
+
+    found = [path for pattern in PG_VERSIONED for path in Path("/").glob(pattern.lstrip("/"))]
+    return [str(path) for path in sorted(found, key=major, reverse=True)]
 
 
 def wait_until_reachable(seconds: int = 30) -> bool:
@@ -85,7 +100,7 @@ def up() -> int:
         if not data.exists():
             subprocess.run([initdb, "-D", str(data), "-U", "moa", "--auth=trust", "-E", "UTF8", "--locale=C"], check=True, capture_output=True)
         # 유닉스 소켓은 끈다. 소켓 경로에는 길이 제한이 있어 폴더 경로가 길면 뜨지 않는다. 접속은 127.0.0.1로만 한다.
-        options = f"-p {PORT} -c listen_addresses=127.0.0.1 -c unix_socket_directories="
+        options = f"-p {PORT} -c listen_addresses=127.0.0.1 -c unix_socket_directories= {FAST_OPTIONS}"
         subprocess.run([pg_ctl, "-D", str(data), "-o", options, "-l", str(STATE / "pg.log"), "start"], check=True, capture_output=True)
         (STATE / "mode").write_text("local")
     if not wait_until_reachable():

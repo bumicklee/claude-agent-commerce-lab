@@ -1,4 +1,4 @@
-"""v1: 계정, 조직 경계, 위임장. 수용 기준은 specs/v1-코어-거래.md."""
+"""v1: 계정, 조직 경계, 위임장. 수용 기준은 specs/v1-core.md."""
 
 from datetime import timedelta
 

@@ -3,6 +3,8 @@
 services:
   db:
     image: postgres:16-alpine
+    # 실습용 DB를 빠르게 하는 설정(tools/devdb.py의 FAST_OPTIONS와 같다). 갑자기 꺼지면 데이터가 깨질 수 있다.
+    command: ["postgres", "-c", "fsync=off", "-c", "synchronous_commit=off", "-c", "full_page_writes=off"]
     environment:
       POSTGRES_USER: moa
       POSTGRES_DB: moa

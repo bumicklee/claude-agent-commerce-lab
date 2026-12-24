@@ -1,4 +1,4 @@
-"""v1: 풀과 참여, 동시 참여. 수용 기준은 specs/v1-코어-거래.md."""
+"""v1: 풀과 참여, 동시 참여. 수용 기준은 specs/v1-core.md."""
 
 from datetime import timedelta
 

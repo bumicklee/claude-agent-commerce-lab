@@ -1,4 +1,4 @@
-"""v0: 돈과 단위의 규칙. 수용 기준 번호는 specs/v0-도메인-규칙.md를 따른다."""
+"""v0: 돈과 단위의 규칙. 수용 기준 번호는 specs/v0-rules.md를 따른다."""
 
 from fractions import Fraction
 

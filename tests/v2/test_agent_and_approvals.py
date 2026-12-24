@@ -1,4 +1,4 @@
-"""v2: 에이전트 인터페이스와 승인 대기함. 수용 기준은 specs/v2-에이전트-인터페이스.md."""
+"""v2: 에이전트 인터페이스와 승인 대기함. 수용 기준은 specs/v2-agent.md."""
 
 import asyncio
 import json

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 
@@ -16,8 +17,17 @@ def josa(word: str, pair: str) -> str:
     return f"{word}{pair[0]}({pair[1]})"
 
 
+_BOTH = re.compile(r"([가-힣])(을\(를\)|이\(가\)|은\(는\))")
+
+
+def settle_josa(message: str) -> str:
+    """문장 안에 「결제을(를)」처럼 둘 다 적힌 조사를 앞 글자의 받침에 맞는 하나로 바꾼다(「결제를」)."""
+    return _BOTH.sub(lambda m: josa(m[1], m[2][0] + m[2][2]), message)
+
+
 class MoaError(Exception):
     def __init__(self, code: str, status: int, message: str, **extra: Any) -> None:
+        message = settle_josa(message)
         super().__init__(message)
         self.code, self.status, self.message, self.extra = code, status, message, extra
 

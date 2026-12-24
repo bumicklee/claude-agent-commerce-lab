@@ -136,10 +136,13 @@ def top_level_imports(path: Path) -> list[str]:
 def check() -> list[str]:
     """앞 버전의 파일이 뒤 버전의 모듈을 바로 불러오는 곳을 찾는다."""
     problems = []
-    listed = [f for files in VERSION_FILES.values() for f in files]
-    for path in listed:
-        if not (ROOT / path).exists():
-            problems.append(f"목록에 있는데 파일이 없습니다: {path}")
+    for files in VERSION_FILES.values():
+        # 파일이 하나도 없는 버전은 아직 만들지 않은 버전이다(출발 상태 폴더, v3까지만 완성된 폴더).
+        if not any((ROOT / path).exists() for path in files):
+            continue
+        for path in files:
+            if not (ROOT / path).exists():
+                problems.append(f"목록에 있는데 파일이 없습니다: {path}")
     for path in all_files():
         if not path.startswith("src/") or not path.endswith(".py"):
             continue

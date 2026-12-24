@@ -23,6 +23,7 @@ cd claude-agent-commerce-lab
 make install     # 의존성 설치
 make doctor      # 환경 점검
 make db-up       # 로컬 PostgreSQL(127.0.0.1:54329). Docker가 없으면 이 PC의 PostgreSQL로 띄웁니다
+make migrate     # DB 스키마를 최신으로
 make test        # 테스트 409개
 make demo        # v0부터 v9까지 처음부터 끝까지 시연
 ```
