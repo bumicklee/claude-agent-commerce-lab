@@ -1,6 +1,8 @@
-# moa
+# moa: 클로드 코드로 만드는 에이전트 커머스 실습 저장소
 
-에이전트가 주인의 위임 범위 안에서 공동구매에 참여하고, 수요가 모이면 단가가 내려가는 B2B 공동구매 플랫폼의 참고 구현입니다.
+> 인프런 강의 「클로드 코드 + 하네스 엔지니어링 실전: AI 에이전트가 대신 사 주는 서비스, 아이디어 한 줄에서 결제·정산까지」(준비 중)의 실습 저장소입니다. 강의는 이 코드를 클로드 코드로 버전마다 만들어 가는 과정을 다룹니다. 코드는 MIT 라이선스로 누구나 쓸 수 있습니다.
+
+에이전트가 주인의 위임 범위 안에서 공동구매에 참여하고, 수요가 모이면 단가가 내려가는 공동구매 플랫폼(소상공인과 개인 대상)의 참고 구현입니다.
 
 학습용입니다. 실제 결제, 실제 송금, 실제 메일은 없고 모든 서버는 127.0.0.1에서만 뜹니다. 회사와 사람은 가상이고 키는 `FAKE`로 시작하는 실습용 값입니다.
 
@@ -25,7 +27,25 @@ make test        # 테스트 409개
 make demo        # v0부터 v9까지 처음부터 끝까지 시연
 ```
 
-`make test-v0`은 DB 없이 돕니다. 직접 써 보려면:
+`make test-v0`은 DB 없이 돌아갑니다.
+
+### Windows에서는 WSL2 안에서
+
+훅과 `make`가 리눅스 명령을 쓰기 때문에 PowerShell이나 Git Bash에서는 동작하지 않습니다. WSL2의 Ubuntu 안에서 진행합니다.
+
+```bash
+# PowerShell(관리자)에서 한 번: wsl --install  → 다시 시작한 뒤 Ubuntu 창에서
+sudo apt update && sudo apt install -y git make pipx postgresql
+pipx install uv && pipx ensurepath      # 창을 닫았다가 다시 엽니다
+uv python install 3.12
+cd ~ && git clone https://github.com/bumicklee/claude-agent-commerce-lab.git
+```
+
+- 저장소는 WSL의 홈 폴더(`~`) 아래에 받습니다. `/mnt/c` 아래에 두면 테스트가 몇 배 느려집니다.
+- 클로드 코드도 Ubuntu 창 안에서 설치합니다.
+- 출발 상태 폴더(`out/starter-vN`)에서는 `make install`을 먼저 실행합니다. `.venv`가 없으면 훅이 실행되지 못해 클로드 코드의 명령이 모두 막힙니다.
+
+직접 써 보려면:
 
 ```bash
 make seed        # 샘플 계정과 상품 3개(커피 원두 1kg, 고양이 사료 2kg, 강아지 껌 20개입)
